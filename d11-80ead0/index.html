@@ -298,7 +298,7 @@ const VIEWS = {
   simon() {
     const LEN = 5;
     const seq = Array.from({ length: LEN }, () => Math.floor(Math.random() * 4));
-    let level = 1, input = [], playing = false, ctx = null;
+    let level = 1, input = [], playing = false;
     const tones = [330, 392, 494, 587];
     card.innerHTML = `
       <span class="tag">Испытание 4 · Гирлянда</span>
@@ -308,16 +308,29 @@ const VIEWS = {
       <p class="simonstat" id="st">Готов? Включи звук погромче.</p>
       <button id="go">Старт</button>`;
     const bulbs = [...card.querySelectorAll(".bulb")], st = $("#st");
-    // Телефоны разрешают звук, только если он включён прямо в момент нажатия.
+    // Звук — обычные аудиофайлы (WAV), созданные прямо на странице: так телефоны играют их надёжнее,
+    // а iPhone — даже в беззвучном режиме. Первый запуск каждого звука — в момент нажатия «Старт».
+    const wav = f => {
+      const rate = 22050, n = Math.floor(rate * .35), buf = new ArrayBuffer(44 + n * 2), d = new DataView(buf);
+      const str = (o, t) => [...t].forEach((c, k) => d.setUint8(o + k, c.charCodeAt(0)));
+      str(0, "RIFF"); d.setUint32(4, 36 + n * 2, true); str(8, "WAVE"); str(12, "fmt "); d.setUint32(16, 16, true);
+      d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, rate, true); d.setUint32(28, rate * 2, true);
+      d.setUint16(32, 2, true); d.setUint16(34, 16, true); str(36, "data"); d.setUint32(40, n * 2, true);
+      for (let k = 0; k < n; k++) {
+        const t = k / rate, env = Math.min(1, k / 200) * Math.exp(-t * 7), ph = (t * f) % 1;
+        d.setInt16(44 + k * 2, (4 * Math.abs(ph - .5) - 1) * env * 0.5 * 32767, true);
+      }
+      return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+    };
+    let sounds = null;
     const unlock = () => {
+      if (sounds) return;
       try {
-        if (navigator.audioSession) navigator.audioSession.type = "playback"; // iPhone: звук и при беззвучном режиме
-        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-        if (ctx.state === "suspended") ctx.resume();
-        const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0);
+        sounds = tones.map(f => { const a = new Audio(wav(f)); a.preload = "auto"; return a; });
+        sounds.forEach(a => { a.muted = true; const p = a.play(); const done = () => { a.pause(); a.currentTime = 0; a.muted = false; }; p && p.then ? p.then(done, done) : done(); });
       } catch (e) {}
     };
-    const beep = i => { try { if (!ctx) return; if (ctx.state === "suspended") ctx.resume(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = tones[i]; o.type = "triangle"; g.gain.value = .12; o.connect(g); g.connect(ctx.destination); o.start(); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .35); o.stop(ctx.currentTime + .36); } catch (e) {} };
+    const beep = i => { try { if (!sounds) return; const a = sounds[i]; a.pause(); a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
     const flash = (i, ms) => new Promise(r => { bulbs[i].classList.add("lit"); beep(i); setTimeout(() => { bulbs[i].classList.remove("lit"); setTimeout(r, 160); }, ms); });
     const show = async () => {
       playing = true; input = []; bulbs.forEach(b => b.disabled = true);
