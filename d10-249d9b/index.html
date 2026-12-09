@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Праздничная почта</title>
+<style>
+  :root {
+    --bg: #1d2a4d;
+    --bg2: #2b3d6b;
+    --card: #fffaf0;
+    --ink: #2a2233;
+    --muted: #6f6578;
+    --accent: #e8455a;
+    --accent-ink: #ffffff;
+    --gold: #f4b740;
+    --ok: #2f9e6b;
+    --line: #e7dccb;
+    --kid: #3a7bd5;
+    --mom: #c2408f;
+    --both: #8a5cd1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 20% 0%, var(--bg2), var(--bg) 70%);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.45;
+    padding: 20px 16px 40px;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .snow i { position: absolute; top: -10px; color: #fff; opacity: .7; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; }
+  .progress { display: flex; gap: 6px; margin: 0 0 14px; }
+  .progress span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); }
+  .progress span.done { background: var(--gold); }
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 22px 18px 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  }
+  .who {
+    display: inline-block; font-size: 14px; font-weight: 700; letter-spacing: .03em;
+    color: #fff; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .who.kid { background: var(--kid); }
+  .who.mom { background: var(--mom); }
+  .who.both { background: var(--both); }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; }
+  h2 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  .big-emoji { font-size: 54px; text-align: center; margin: 4px 0 8px; }
+  ol.facts { padding-left: 0; list-style: none; margin: 12px 0 16px; counter-reset: f; }
+  ol.facts li {
+    counter-increment: f; background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px 10px 46px; margin-bottom: 8px; position: relative;
+  }
+  ol.facts li::before {
+    content: counter(f); position: absolute; left: 12px; top: 9px; width: 24px; height: 24px;
+    border-radius: 50%; background: var(--gold); color: var(--ink); font-weight: 700;
+    font-size: 15px; display: flex; align-items: center; justify-content: center;
+  }
+  .choices { display: grid; gap: 8px; margin: 10px 0 6px; }
+  button {
+    font: inherit; border: 0; border-radius: 12px; padding: 14px 16px; cursor: pointer;
+    background: var(--accent); color: var(--accent-ink); font-weight: 700; width: 100%;
+    touch-action: manipulation;
+  }
+  button.choice { background: #fff; color: var(--ink); border: 2px solid var(--line); font-weight: 600; text-align: left; }
+  button.choice.wrong { border-color: var(--accent); background: #fdecee; }
+  button.choice.right { border-color: var(--ok); background: #e7f6ee; }
+  button.secondary { background: transparent; color: var(--muted); font-weight: 500; padding: 8px; margin-top: 6px; }
+  input[type=text] {
+    font: inherit; width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--line);
+    background: #fff; color: var(--ink); text-transform: uppercase; letter-spacing: .08em; margin: 6px 0 10px;
+  }
+  input[type=text]:focus { outline: none; border-color: var(--gold); }
+  .msg { min-height: 1.4em; font-size: 16px; margin: 4px 0 0; }
+  .msg.bad { color: var(--accent); }
+  .msg.good { color: var(--ok); font-weight: 700; }
+  .go {
+    background: #fff4d6; border: 2px dashed var(--gold); border-radius: 12px; padding: 12px 14px; margin: 12px 0;
+  }
+  .cipher {
+    font-size: 34px; font-weight: 800; letter-spacing: .25em; text-align: center; margin: 10px 0 12px;
+    color: var(--mom);
+  }
+  .alphabet {
+    display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; font-size: 14px; text-align: center;
+    margin: 0 0 14px;
+  }
+  .alphabet b { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 3px 0; font-weight: 600; }
+  .series { font-size: 28px; font-weight: 800; text-align: center; margin: 8px 0 12px; letter-spacing: .04em; }
+  .hint { font-size: 15px; color: var(--muted); }
+  .words { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 10px 0 14px; }
+  .words span { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; font-weight: 700; letter-spacing: .05em; }
+  .final h1 { text-align: center; color: var(--accent); font-size: 30px; }
+  .final p { text-align: center; }
+  .hidden { display: none; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: drop linear forwards; }
+  @keyframes drop { to { transform: translateY(115vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow, .confetti { display: none; } }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="card" id="card"></div>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+/* ================== НАСТРОЙКИ ДЛЯ ПАПЫ ==================
+   Здесь можно поменять места тайников, слова на записках и поздравление.
+   Слова сравниваются без учёта регистра, Ё = Е. */
+const CFG = {
+  // Шаг 1: три места, тайник — ВТОРОЕ из списка (так устроены фразы).
+  places1: ["под подушкой", "у зеркала в ванной", "на книжной полке"],
+  word1: "ТОРТ",                 // слово на записке № 1 (у зеркала)
+  // Шаг 2: мама расшифровывает одно слово — место записки № 2.
+  place2: "ШКАФ",                // одно слово, только русские буквы, без Ё
+  place2Text: "в шкафу",         // как сказать «где» по-русски
+  word2: "СВЕЧИ",                // слово на записке № 2
+  // Шаг 3: числовой ряд 3, 5, 9, 17 → 33. Правильный вариант — второй.
+  places3: ["31 — под пледом", "33 — в кармане маминого пальто", "35 — у телевизора"],
+  place3Text: "в кармане маминого пальто",
+  word3: "ПОДАРОК",              // слово на записке № 3
+  // Финал: код = количество букв в трёх словах.
+  greeting: "Мама, с днём рождения! Ты самая лучшая. Мы тебя очень любим!",
+  signature: "Твои сын и муж",
+  giftLine: "А теперь закройте глаза и досчитайте до десяти — вас ждёт сюрприз!"
+};
+/* ======================================================== */
+
+const ABC = "абвгдежзийклмнопрстуфхцчшщъыьэюя";
+const norm = s => (s || "").toLowerCase().replace(/ё/g, "е").replace(/[^а-яa-z0-9]/g, "");
+const shift = w => [...w.toLowerCase()].map(ch => {
+  const i = ABC.indexOf(ch); return i < 0 ? ch : ABC[(i + 1) % ABC.length];
+}).join("").toUpperCase();
+const code = [CFG.word1, CFG.word2, CFG.word3].map(w => norm(w).length).join("");
+
+const STEPS = ["intro", "s1", "s1note", "s2", "s2note", "s3", "s3note", "final", "done"];
+const KEY = "prazdnichnaya-pochta-10-12";
+let step = 0;
+try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 0 && v < STEPS.length) step = v; } catch (e) {}
+
+const card = document.getElementById("card");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function save() { try { localStorage.setItem(KEY, String(step)); } catch (e) {} }
+function go(n) { step = n; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+function next() { go(step + 1); }
+
+function progress() {
+  const total = 7, doneCount = Math.min(step, total);
+  document.getElementById("progress").innerHTML =
+    Array.from({ length: total }, (_, i) => `<span class="${i < doneCount ? "done" : ""}"></span>`).join("");
+}
+
+function wordStep({ who, title, where, word, nextText }) {
+  card.innerHTML = `
+    <span class="who ${who}">${who === "kid" ? "Задание для тебя" : who === "mom" ? "Задание для мамы" : "Вместе"}</span>
+    <h2>${title}</h2>
+    <div class="go">📍 Записка спрятана <b>${esc(where)}</b>. Найди её!</div>
+    <p>Впиши слово с записки:</p>
+    <input type="text" id="w" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="слово с записки">
+    <button id="ok">Проверить</button>
+    <p class="msg" id="m"></p>`;
+  const inp = document.getElementById("w"), m = document.getElementById("m");
+  const check = () => {
+    if (norm(inp.value) === norm(word)) {
+      m.className = "msg good"; m.textContent = "Верно! " + nextText;
+      setTimeout(next, 1100);
+    } else {
+      m.className = "msg bad"; m.textContent = inp.value.trim() ? "Не то слово. Посмотри на записку внимательнее." : "Сначала найди записку и впиши слово.";
+    }
+  };
+  document.getElementById("ok").onclick = check;
+  inp.onkeydown = e => { if (e.key === "Enter") check(); };
+}
+
+const VIEWS = {
+  intro() {
+    card.innerHTML = `
+      <div class="big-emoji">🎂✉️</div>
+      <h1>Праздничная почта</h1>
+      <p>Сегодня у мамы день рождения! Снежная почта прислала секретное задание, и пройти его можно только <b>вдвоём</b>.</p>
+      <p>Некоторые задания — для тебя <span class="who kid" style="margin:0 2px">ты</span>, некоторые — для мамы <span class="who mom" style="margin:0 2px">мама</span>. Передавайте телефон друг другу и помогайте, но не подсказывайте сразу!</p>
+      <p>В конце вас ждёт секретный код и сюрприз.</p>
+      <button id="b">Начать</button>`;
+    document.getElementById("b").onclick = next;
+  },
+
+  s1() {
+    const [a, b, c] = CFG.places1;
+    card.innerHTML = `
+      <span class="who kid">Задание для тебя</span>
+      <h2>Где первая записка?</h2>
+      <p>Почтальон спрятал записку в одном из трёх мест: <b>${esc(a)}</b>, <b>${esc(b)}</b> или <b>${esc(c)}</b>.</p>
+      <p>Из трёх фраз <b>правдива ровно одна</b>:</p>
+      <ol class="facts">
+        <li>Записка ${esc(a)} или ${esc(b)}.</li>
+        <li>Записка не ${esc(b)}.</li>
+        <li>Записка ${esc(c)}.</li>
+      </ol>
+      <p class="hint">Проверь каждое место: сколько фраз станет правдой, если записка там?</p>
+      <div class="choices">
+        <button class="choice" data-i="0">${esc(a)}</button>
+        <button class="choice" data-i="1">${esc(b)}</button>
+        <button class="choice" data-i="2">${esc(c)}</button>
+      </div>
+      <p class="msg" id="m"></p>`;
+    const m = document.getElementById("m");
+    card.querySelectorAll(".choice").forEach(btn => btn.onclick = () => {
+      if (btn.dataset.i === "1") {
+        btn.classList.add("right"); m.className = "msg good";
+        m.textContent = "Точно! Тут правдива только фраза № 1.";
+        setTimeout(next, 1200);
+      } else {
+        btn.classList.add("wrong"); m.className = "msg bad";
+        m.textContent = "Если записка там, правдивы сразу две фразы. Попробуй другое место!";
+      }
+    });
+  },
+
+  s1note() {
+    wordStep({ who: "kid", title: "Беги за запиской № 1!", where: CFG.places1[1], word: CFG.word1,
+      nextText: "Теперь передай телефон маме." });
+  },
+
+  s2() {
+    const enc = shift(CFG.place2);
+    card.innerHTML = `
+      <span class="who mom">Задание для мамы</span>
+      <h2>Шифровка для именинницы</h2>
+      <p>Следующую записку почтальон спрятал по зашифрованному адресу. В шифре каждая буква заменена <b>следующей</b> по алфавиту: А → Б, Б → В, … Я → А.</p>
+      <div class="cipher">${esc(enc)}</div>
+      <div class="alphabet">${[...ABC.toUpperCase()].map(ch => `<b>${ch}</b>`).join("")}</div>
+      <p>Впиши расшифрованное слово:</p>
+      <input type="text" id="w" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="адрес">
+      <button id="ok">Проверить</button>
+      <p class="msg" id="m"></p>`;
+    const inp = document.getElementById("w"), m = document.getElementById("m");
+    const check = () => {
+      if (norm(inp.value) === norm(CFG.place2)) { m.className = "msg good"; m.textContent = "Расшифровано!"; setTimeout(next, 900); }
+      else { m.className = "msg bad"; m.textContent = "Пока не то. Каждую букву нужно сдвинуть на одну НАЗАД по алфавиту."; }
+    };
+    document.getElementById("ok").onclick = check;
+    inp.onkeydown = e => { if (e.key === "Enter") check(); };
+  },
+
+  s2note() {
+    wordStep({ who: "both", title: "Записка № 2", where: CFG.place2Text, word: CFG.word2,
+      nextText: "Следующее задание снова для тебя!" });
+  },
+
+  s3() {
+    card.innerHTML = `
+      <span class="who kid">Задание для тебя</span>
+      <h2>Числовой адрес</h2>
+      <p>Продолжи ряд — и узнаешь номер последнего тайника.</p>
+      <div class="series">3, 5, 9, 17, __</div>
+      <p class="hint">Посмотри, на сколько растёт каждое следующее число.</p>
+      <div class="choices">
+        ${CFG.places3.map((p, i) => `<button class="choice" data-i="${i}">${esc(p)}</button>`).join("")}
+      </div>
+      <p class="msg" id="m"></p>`;
+    const m = document.getElementById("m");
+    card.querySelectorAll(".choice").forEach(btn => btn.onclick = () => {
+      if (btn.dataset.i === "1") {
+        btn.classList.add("right"); m.className = "msg good";
+        m.textContent = "Верно: +2, +4, +8, а дальше +16. 17 + 16 = 33!";
+        setTimeout(next, 1500);
+      } else {
+        btn.classList.add("wrong"); m.className = "msg bad";
+        m.textContent = "Не сходится. Выпиши, сколько прибавляется каждый раз.";
+      }
+    });
+  },
+
+  s3note() {
+    wordStep({ who: "both", title: "Последняя записка!", where: CFG.place3Text, word: CFG.word3,
+      nextText: "Осталось собрать код!" });
+  },
+
+  final() {
+    card.innerHTML = `
+      <span class="who both">Вместе</span>
+      <h2>Секретный код</h2>
+      <p>У вас три слова с записок:</p>
+      <div class="words"><span>${esc(CFG.word1)}</span><span>${esc(CFG.word2)}</span><span>${esc(CFG.word3)}</span></div>
+      <p>Код — это <b>количество букв</b> в каждом слове, по порядку. Мама называет первую цифру, ты — вторую, а третью — вместе!</p>
+      <input type="text" id="w" inputmode="numeric" autocomplete="off" placeholder="код из ${code.length} цифр">
+      <button id="ok">Открыть</button>
+      <p class="msg" id="m"></p>`;
+    const inp = document.getElementById("w"), m = document.getElementById("m");
+    const check = () => {
+      if (norm(inp.value) === code) { next(); }
+      else { m.className = "msg bad"; m.textContent = "Замок не открылся. Пересчитайте буквы ещё раз."; }
+    };
+    document.getElementById("ok").onclick = check;
+    inp.onkeydown = e => { if (e.key === "Enter") check(); };
+  },
+
+  done() {
+    card.className = "card final";
+    card.innerHTML = `
+      <div class="big-emoji">🎉🎂🎁</div>
+      <h1>С днём рождения!</h1>
+      <p style="font-size:20px">${esc(CFG.greeting)}</p>
+      <p><i>${esc(CFG.signature)}</i></p>
+      <div class="go" style="text-align:center">${esc(CFG.giftLine)}</div>
+      <p class="hint">Праздничная почта задание выполнила. Ты молодец: адвент-квест на 10 декабря пройден!</p>
+      <button class="secondary" id="again">Пройти заново</button>`;
+    document.getElementById("again").onclick = () => { card.className = "card"; go(0); };
+    confetti();
+  }
+};
+
+function render() {
+  progress();
+  if (STEPS[step] !== "done") card.className = "card";
+  VIEWS[STEPS[step]]();
+  const inp = card.querySelector("input");
+  if (inp && step !== 0) setTimeout(() => inp.focus({ preventScroll: true }), 50);
+}
+
+function confetti() {
+  const box = document.getElementById("confetti");
+  const colors = ["#e8455a", "#f4b740", "#3a7bd5", "#2f9e6b", "#c2408f", "#ffffff"];
+  box.innerHTML = Array.from({ length: 90 }, () => {
+    const l = Math.random() * 100, d = 2.5 + Math.random() * 2.5, del = Math.random() * 1.5;
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    return `<i style="left:${l}%;background:${c};animation-duration:${d}s;animation-delay:${del}s"></i>`;
+  }).join("");
+}
+
+(function snow() {
+  const box = document.getElementById("snow");
+  box.innerHTML = Array.from({ length: 24 }, () => {
+    const l = Math.random() * 100, d = 8 + Math.random() * 10, del = -Math.random() * 18, s = 10 + Math.random() * 12;
+    return `<i style="left:${l}%;font-size:${s}px;animation-duration:${d}s;animation-delay:${del}s">❄</i>`;
+  }).join("");
+})();
+
+render();
+</script>
+</body>
+</html>
