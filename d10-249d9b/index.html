@@ -77,7 +77,7 @@
 
   /* Свечи */
   .cake { position: relative; margin: 10px auto 6px; width: 270px; }
-  .candles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 12px; }
+  .candles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 0 10px; }
   .candle { background: transparent; border: 0; padding: 0; height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
   .flame { width: 20px; height: 28px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 50% 70%, #fff6c2, #f4b740 55%, #e8455a); opacity: 0; transform: scale(.4); transition: all .2s; box-shadow: 0 0 18px #f4b740; }
   .candle.on .flame { opacity: 1; transform: scale(1); animation: flick .6s ease-in-out infinite alternate; }
@@ -124,12 +124,12 @@ const CLUES = [
   ["5", "6", "1", "Две цифры есть в коде, но <b>обе стоят не на своих местах</b>."],
   ["7", "0", "5", "Одна цифра есть в коде и <b>стоит на своём месте</b>."],
   ["1", "0", "6", "Две цифры есть в коде: <b>одна на своём месте, другая — нет</b>."],
-  ["3", "9", "7", "Одна цифра есть в коде, но <b>стоит не на своём месте</b>."]
+  ["5", "2", "8", "<b>Ни одной</b> из этих цифр нет в коде."]
 ];
 const SAFE_HINTS = [
-  "Подсказка 1: сравни строки 5 6 1 и 1 0 6. Какие цифры могут быть в обеих?",
-  "Подсказка 2: в коде точно есть 1 и 6. Теперь посмотри, где они стоять не могут.",
-  "Подсказка 3: цифра 6 стоит последней. Осталось понять, какая цифра первая."
+  "Подсказка 1: начни с 5 2 8 — каких цифр точно нет? А теперь посмотри на 5 6 1: какие две цифры там верные?",
+  "Подсказка 2: в коде есть 1 и 6. Значит, в 1 0 6 нуля нет. Какая цифра тогда верная в 7 0 5 и где она стоит?",
+  "Подсказка 3: 7 стоит первой. По строке 5 6 1: шестёрка не может быть второй, а единица — третьей."
 ];
 /* ============================================== */
 
@@ -259,11 +259,11 @@ const VIEWS = {
   },
 
   candles() {
-    const st = Array(9).fill(0); let taps = 0;
+    const N = 5, st = Array(N).fill(0); let taps = 0;
     card.innerHTML = `
       ${badge("both")}
       <h2>Зажгите свечи</h2>
-      <p>Торт спасён, теперь нужно зажечь все 9 свечей. Но свечи волшебные: если нажать на одну, она переключается, <b>и её соседи сверху, снизу, слева и справа — тоже</b>.</p>
+      <p>Торт спасён, теперь нужно зажечь все 5 свечей. Но свечи волшебные: если нажать на одну, она переключается (горела — гаснет, не горела — загорается), <b>и её соседи слева и справа — тоже</b>.</p>
       <p class="hint">Нажимайте по очереди: один раз ты, один раз мама.</p>
       <div class="cake"><div class="candles">${st.map((_, i) => `<button class="candle" data-i="${i}" aria-label="свеча ${i + 1}"><span class="flame"></span><span class="stick"></span></button>`).join("")}</div><div class="cakebody"></div></div>
       <p class="taps" id="t">Нажатий: 0</p>
@@ -273,16 +273,14 @@ const VIEWS = {
     const paint = () => btns.forEach((b, i) => b.classList.toggle("on", !!st[i]));
     btns.forEach(b => b.onclick = () => {
       if (st.every(Boolean)) return;
-      const i = +b.dataset.i, r = Math.floor(i / 3), c = i % 3;
-      [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
-        const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < 3 && cc >= 0 && cc < 3) st[rr * 3 + cc] ^= 1;
-      });
+      const i = +b.dataset.i;
+      [i - 1, i, i + 1].forEach(j => { if (j >= 0 && j < N) st[j] ^= 1; });
       taps++; $("#t").textContent = "Нажатий: " + taps; paint();
       if (st.every(Boolean)) { $("#t").innerHTML = "<b style='color:var(--ok)'>Все свечи горят! Загадывай желание, мама!</b>"; setTimeout(next, 2200); }
     });
     $("#reset").onclick = () => { st.fill(0); taps = 0; $("#t").textContent = "Нажатий: 0"; paint(); };
     let h = 0;
-    const HINTS = ["Можно справиться всего за 5 нажатий.", "Попробуйте начать с центральной свечи.", "Решение: погасите все, потом нажмите центр и четыре угла."];
+    const HINTS = ["Хватит всего двух нажатий.", "Посмотрите, что будет, если нажать на свечу у самого края.", "Решение: погасите все, потом нажмите вторую и пятую свечу (или первую и четвёртую)."];
     $("#hint").onclick = () => { if (h < HINTS.length) $("#hints").insertAdjacentHTML("beforeend", `<div class="hintbox">${HINTS[h++]}</div>`); };
   },
 
