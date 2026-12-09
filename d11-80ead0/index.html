@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Ледяная почта</title>
+<style>
+  :root {
+    --bg: #0f2f4a; --bg2: #1d5a7a; --card: #f6fbff; --ink: #1f2a37; --muted: #5d6b7a;
+    --accent: #1f8ac0; --gold: #f4b740; --ok: #2f9e6b; --bad: #d9475a; --line: #d6e4ef;
+    --ice: #dff3fc; --ice2: #c4e8f7; --rock: #7d8a96;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: radial-gradient(circle at 80% 0%, var(--bg2), var(--bg) 70%);
+    background-attachment: fixed; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px; line-height: 1.45; padding: 20px 16px 40px;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .snow i { position: absolute; top: -10px; color: #fff; opacity: .7; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; }
+  .progress { display: flex; gap: 6px; margin: 0 0 14px; }
+  .progress span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); }
+  .progress span.done { background: var(--gold); }
+  .card { background: var(--card); border-radius: 18px; padding: 22px 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .tag { display: inline-block; font-size: 14px; font-weight: 700; color: #fff; background: var(--accent); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; }
+  h2 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  .big-emoji { font-size: 54px; text-align: center; margin: 4px 0 8px; }
+  button {
+    font: inherit; border: 0; border-radius: 12px; padding: 14px 16px; cursor: pointer;
+    background: var(--accent); color: #fff; font-weight: 700; width: 100%; touch-action: manipulation;
+  }
+  button:disabled { opacity: .45; }
+  button.light { background: #fff; color: var(--ink); border: 2px solid var(--line); font-weight: 600; }
+  button.ghost { background: transparent; color: var(--muted); font-weight: 500; padding: 8px; margin-top: 6px; }
+  .row { display: flex; gap: 8px; }
+  .msg { min-height: 1.4em; font-size: 16px; margin: 8px 0 0; }
+  .msg.bad { color: var(--bad); } .msg.good { color: var(--ok); font-weight: 700; }
+  .hint { font-size: 15px; color: var(--muted); }
+  .hintbox { background: #fff4d6; border: 2px dashed var(--gold); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; font-size: 16px; }
+
+  /* Лёд */
+  .board { position: relative; margin: 8px auto 10px; border-radius: 12px; background: var(--ice2); padding: 4px; touch-action: none; }
+  .grid { display: grid; gap: 3px; }
+  .cell { border-radius: 7px; background: var(--ice); display: flex; align-items: center; justify-content: center; }
+  .cell.rock { background: radial-gradient(circle at 35% 30%, #a3aeb8, var(--rock) 70%); box-shadow: inset 0 -3px 0 rgba(0,0,0,.15); }
+  .cell.goal { font-size: 26px; }
+  .peng { position: absolute; top: 0; left: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; transition: transform .28s cubic-bezier(.3,.7,.4,1); pointer-events: none; }
+  .pad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 52px); gap: 6px; justify-content: center; margin: 4px 0 8px; }
+  .pad button { padding: 0; font-size: 24px; background: #e6f1f8; color: var(--ink); }
+  .pad .u { grid-column: 2; grid-row: 1; } .pad .l { grid-column: 1; grid-row: 2; } .pad .d { grid-column: 2; grid-row: 2; } .pad .r { grid-column: 3; grid-row: 2; }
+  .lvl { display: flex; justify-content: space-between; font-size: 15px; color: var(--muted); }
+
+  /* Уравнения */
+  .eqs { display: grid; gap: 8px; margin: 8px 0 14px; }
+  .eq { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 28px; text-align: center; letter-spacing: .02em; }
+  .eq.q { border: 2px solid var(--gold); background: #fffaf0; }
+  input[type=text] { font: inherit; width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); font-size: 22px; text-align: center; margin: 4px 0 10px; }
+  input[type=text]:focus { outline: none; border-color: var(--gold); }
+
+  /* Магический квадрат */
+  .msq { display: grid; grid-template-columns: repeat(3, 72px) 34px; grid-template-rows: repeat(3, 72px) 30px; gap: 6px; justify-content: center; margin: 10px 0; }
+  .msq .c { border-radius: 12px; background: #fff; border: 2px solid var(--line); font-size: 32px; font-weight: 800; display: flex; align-items: center; justify-content: center; padding: 0; color: var(--accent); }
+  .msq .c.given { background: #e6f1f8; color: var(--ink); }
+  .msq .c.sel { border-color: var(--gold); box-shadow: 0 0 0 3px #f4b74055; }
+  .msq .s { display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: var(--muted); }
+  .msq .s.ok { color: var(--ok); } .msq .s.over { color: var(--bad); }
+  .nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 6px 0 10px; }
+  .nums button { padding: 10px 0; font-size: 22px; background: #fff; color: var(--ink); border: 2px solid var(--line); }
+  .nums button.used { opacity: .35; }
+
+  /* Гирлянда */
+  .bulbs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; max-width: 280px; margin: 14px auto; }
+  .bulb { height: 110px; border-radius: 50% 50% 46% 46% / 56% 56% 44% 44%; opacity: .35; transition: opacity .12s, transform .12s, box-shadow .12s; padding: 0; }
+  .bulb.lit { opacity: 1; transform: scale(1.06); }
+  .b0 { background: #e8455a; } .b0.lit { box-shadow: 0 0 30px #e8455a; }
+  .b1 { background: #2fbf71; } .b1.lit { box-shadow: 0 0 30px #2fbf71; }
+  .b2 { background: #3a7bd5; } .b2.lit { box-shadow: 0 0 30px #3a7bd5; }
+  .b3 { background: #f4b740; } .b3.lit { box-shadow: 0 0 30px #f4b740; }
+  .simonstat { text-align: center; font-weight: 700; min-height: 1.5em; }
+
+  .final h1 { text-align: center; color: var(--accent); }
+  .final p { text-align: center; }
+  .password { font-size: 28px; font-weight: 800; letter-spacing: .08em; text-align: center; color: var(--ink); background: #fff4d6; border: 2px dashed var(--gold); border-radius: 14px; padding: 14px; margin: 10px 0 14px; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: drop linear forwards; }
+  @keyframes drop { to { transform: translateY(115vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow, .confetti { display: none; } .peng { transition: none; } }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="card" id="card"></div>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+/* ================== НАСТРОЙКИ ================== */
+const PASSWORD = "ЛЕДЯНОЙ ПИНГВИН";
+/* Уровни проверены перебором: лучшие решения 3, 5 и 7 ходов. # — камень, P — пингвин, G — посылка. */
+const LEVELS = [
+  ["......", ".....G", "#P.#..", "#.#...", "#.....", "......"],
+  ["#.....", "..#.P.", "......", "G#....", "#.....", "..###."],
+  ["....#.", ".#.##.", "......", "..P#..", "..#...", "#.#.G."]
+];
+const BEST = [3, 5, 7];
+/* ============================================== */
+
+const STEPS = ["intro", "ice", "eq", "square", "simon", "done"];
+const KEY = "ledyanaya-pochta-11-12";
+let step = 0;
+try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 0 && v < STEPS.length) step = v; } catch (e) {}
+const card = document.getElementById("card");
+const $ = s => card.querySelector(s);
+function save() { try { localStorage.setItem(KEY, String(step)); } catch (e) {} }
+function go(n) { step = n; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+const next = () => go(step + 1);
+function progress() {
+  document.getElementById("progress").innerHTML = [1, 2, 3, 4, 5].map(m => `<span class="${step >= m ? "done" : ""}"></span>`).join("");
+}
+
+const VIEWS = {
+  intro() {
+    card.innerHTML = `
+      <div class="big-emoji">🐧📦</div>
+      <h1>Ледяная почта</h1>
+      <p>Задание на 11 декабря. Пингвин-почтальон развозит новогодние посылки по замёрзшему озеру. Но лёд скользкий, гирлянда на почте сломалась, а в журнале посылок всё перепуталось.</p>
+      <p>Помоги ему пройти четыре испытания. В конце узнаешь <b>пароль дня</b>!</p>
+      <button id="b">Начать</button>`;
+    $("#b").onclick = next;
+  },
+
+  ice() {
+    let lv = 0;
+    const play = () => {
+      const map = LEVELS[lv], H = map.length, W = map[0].length;
+      let start, goal; const rocks = new Set();
+      map.forEach((row, y) => [...row].forEach((ch, x) => {
+        if (ch === "#") rocks.add(x + "," + y); if (ch === "P") start = [x, y]; if (ch === "G") goal = [x, y];
+      }));
+      let pos = start.slice(), moves = 0, busy = false;
+      const size = Math.min(48, Math.floor((Math.min(window.innerWidth, 520) - 32 - 36 - 8 - 15) / W));
+      card.innerHTML = `
+        <span class="tag">Испытание 1 · Скользкий лёд</span>
+        <h2>Доставь посылку</h2>
+        <p>Пингвин скользит по льду и <b>не может остановиться</b>, пока не упрётся в камень или край озера. Посылку он подхватывает на ходу.</p>
+        <div class="lvl"><span>Уровень ${lv + 1} из ${LEVELS.length}</span><span id="mv">Ходов: 0</span></div>
+        <div class="board" id="board" style="width:${W * size + (W - 1) * 3 + 8}px">
+          <div class="grid" style="grid-template-columns:repeat(${W},${size}px);grid-auto-rows:${size}px">
+            ${map.map((row, y) => [...row].map((ch, x) => `<div class="cell ${ch === "#" ? "rock" : ""} ${ch === "G" ? "goal" : ""}">${ch === "G" ? "📦" : ""}</div>`).join("")).join("")}
+          </div>
+          <div class="peng" id="pg" style="width:${size}px;height:${size}px">🐧</div>
+        </div>
+        <div class="pad">
+          <button class="u" data-d="0,-1" aria-label="вверх">▲</button>
+          <button class="l" data-d="-1,0" aria-label="влево">◀</button>
+          <button class="d" data-d="0,1" aria-label="вниз">▼</button>
+          <button class="r" data-d="1,0" aria-label="вправо">▶</button>
+        </div>
+        <p class="hint" style="text-align:center">Можно и смахивать пальцем по озеру.</p>
+        <p class="msg" id="m"></p>
+        <button class="light" id="reset">Начать уровень заново</button>`;
+      const pg = $("#pg");
+      const place = () => { pg.style.transform = `translate(${4 + pos[0] * (size + 3)}px, ${4 + pos[1] * (size + 3)}px)`; };
+      place();
+      const move = (dx, dy) => {
+        if (busy) return;
+        let [x, y] = pos, moved = false, got = false;
+        while (true) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H || rocks.has(nx + "," + ny)) break;
+          x = nx; y = ny; moved = true;
+          if (x === goal[0] && y === goal[1]) { got = true; break; }
+        }
+        if (!moved) return;
+        pos = [x, y]; moves++; $("#mv").textContent = "Ходов: " + moves; place();
+        if (got) {
+          busy = true;
+          const m = $("#m"); m.className = "msg good";
+          m.textContent = (moves <= BEST[lv] ? "Идеально! Быстрее невозможно. " : `Доставлено! (Можно было за ${BEST[lv]} ${BEST[lv] === 3 ? "хода" : "ходов"}.) `) + (lv < LEVELS.length - 1 ? "Следующий уровень…" : "Все посылки доставлены!");
+          setTimeout(() => { lv++; lv < LEVELS.length ? play() : next(); }, 1700);
+        }
+      };
+      card.querySelectorAll(".pad button").forEach(b => b.onclick = () => { const [dx, dy] = b.dataset.d.split(",").map(Number); move(dx, dy); });
+      $("#reset").onclick = () => { if (!busy) { pos = start.slice(); moves = 0; $("#mv").textContent = "Ходов: 0"; place(); } };
+      const board = $("#board"); let t0 = null;
+      board.addEventListener("touchstart", e => { const t = e.touches[0]; t0 = [t.clientX, t.clientY]; }, { passive: true });
+      board.addEventListener("touchend", e => {
+        if (!t0) return; const t = e.changedTouches[0], dx = t.clientX - t0[0], dy = t.clientY - t0[1]; t0 = null;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+        Math.abs(dx) > Math.abs(dy) ? move(Math.sign(dx), 0) : move(0, Math.sign(dy));
+      });
+      document.onkeydown = e => {
+        const k = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+        if (k && STEPS[step] === "ice") { e.preventDefault(); move(...k); }
+      };
+    };
+    play();
+  },
+
+  eq() {
+    card.innerHTML = `
+      <span class="tag">Испытание 2 · Журнал посылок</span>
+      <h2>Сколько весят посылки?</h2>
+      <p>Пингвин взвешивал посылки, но вместо чисел записал картинки. Одинаковые картинки весят одинаково.</p>
+      <div class="eqs">
+        <div class="eq">🎄 + 🎄 + 🎄 = 15</div>
+        <div class="eq">🎄 + ⛄ + ⛄ = 25</div>
+        <div class="eq">⛄ + 🧦 + 🧦 = 16</div>
+        <div class="eq q">🧦 + ⛄ × 🎄 = ?</div>
+      </div>
+      <input type="text" id="w" inputmode="numeric" autocomplete="off" placeholder="ответ">
+      <button id="ok">Проверить</button>
+      <p class="msg" id="m"></p>`;
+    const inp = $("#w"), m = $("#m");
+    const check = () => {
+      const v = inp.value.replace(/\D/g, "");
+      if (v === "53") { m.className = "msg good"; m.textContent = "Верно! 3 + 10 × 5 = 3 + 50 = 53. Ты не попался в ловушку!"; setTimeout(next, 2200); }
+      else if (v === "65") { m.className = "msg bad"; m.textContent = "Почти! Картинки ты разгадал верно, но вспомни: что делают сначала — сложение или умножение?"; }
+      else if (!v) { m.className = "msg bad"; m.textContent = "Впиши число."; }
+      else { m.className = "msg bad"; m.textContent = "Не сходится. Начни с первой строки: сколько весит одна ёлка?"; }
+    };
+    $("#ok").onclick = check; inp.onkeydown = e => { if (e.key === "Enter") check(); };
+  },
+
+  square() {
+    const given = { 0: 2, 1: 7, 4: 5 };
+    const v = Array(9).fill(0); Object.entries(given).forEach(([i, n]) => v[i] = n);
+    let sel = -1;
+    const LINES = { r0: [0, 1, 2], r1: [3, 4, 5], r2: [6, 7, 8], c0: [0, 3, 6], c1: [1, 4, 7], c2: [2, 5, 8] };
+    card.innerHTML = `
+      <span class="tag">Испытание 3 · Волшебная полка</span>
+      <h2>Расставь посылки по полкам</h2>
+      <p>На волшебной полке 9 ячеек. Разложи номера от 1 до 9 (каждый по одному разу) так, чтобы в <b>каждой строке, каждом столбце и обеих диагоналях</b> сумма была 15.</p>
+      <p class="hint">Нажми на пустую ячейку, потом на число. Сбоку и снизу видны суммы.</p>
+      <div class="msq" id="g"></div>
+      <div class="nums" id="n">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join("")}<button data-n="0" aria-label="стереть">⌫</button></div>
+      <p class="msg" id="m"></p>
+      <div id="hints"></div>
+      <button class="ghost" id="hint">Нужна подсказка</button>`;
+    const sum = ids => ids.reduce((a, i) => a + v[i], 0);
+    const full = ids => ids.every(i => v[i]);
+    const cls = ids => full(ids) ? (sum(ids) === 15 ? "ok" : "over") : (sum(ids) > 15 ? "over" : "");
+    const draw = () => {
+      let h = "";
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const i = r * 3 + c;
+          h += `<button class="c ${i in given ? "given" : ""} ${sel === i ? "sel" : ""}" data-i="${i}">${v[i] || ""}</button>`;
+        }
+        h += `<div class="s ${cls(LINES["r" + r])}">${sum(LINES["r" + r]) || ""}</div>`;
+      }
+      for (let c = 0; c < 3; c++) h += `<div class="s ${cls(LINES["c" + c])}">${sum(LINES["c" + c]) || ""}</div>`;
+      h += `<div></div>`;
+      $("#g").innerHTML = h;
+      card.querySelectorAll(".msq .c").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (i in given) return; sel = i; draw(); });
+      card.querySelectorAll("#n button").forEach(b => b.classList.toggle("used", +b.dataset.n > 0 && v.includes(+b.dataset.n)));
+      checkDone();
+    };
+    const checkDone = () => {
+      const m = $("#m");
+      if (!v.every(Boolean)) { m.textContent = ""; return; }
+      const all = [...Object.values(LINES), [0, 4, 8], [2, 4, 6]];
+      const distinct = new Set(v).size === 9;
+      if (distinct && all.every(l => sum(l) === 15)) {
+        m.className = "msg good"; m.textContent = "Волшебно! Все суммы по 15, полка засияла!";
+        card.querySelectorAll(".msq .c").forEach(b => b.disabled = true);
+        setTimeout(next, 2000);
+      } else {
+        m.className = "msg bad";
+        m.textContent = !distinct ? "Какое-то число стоит дважды. Каждое от 1 до 9 — только один раз." : "Почти! Проверь диагонали и суммы, отмеченные красным.";
+      }
+    };
+    card.querySelectorAll("#n button").forEach(b => b.onclick = () => {
+      if (sel < 0) { $("#m").className = "msg bad"; $("#m").textContent = "Сначала нажми на пустую ячейку."; return; }
+      const n = +b.dataset.n;
+      if (n && v.includes(n) && v[sel] !== n) { const j = v.indexOf(n); if (!(j in given)) v[j] = 0; else return; }
+      v[sel] = n; draw();
+    });
+    const HINTS = [
+      "В верхней строке уже есть 2 и 7. Сколько не хватает до 15?",
+      "Диагональ через 2 и 5: сколько должно стоять в правом нижнем углу?",
+      "Столбец через 7 и 5: сколько должно стоять внизу посередине?"
+    ];
+    let hn = 0;
+    $("#hint").onclick = () => { if (hn < HINTS.length) $("#hints").insertAdjacentHTML("beforeend", `<div class="hintbox">${HINTS[hn++]}</div>`); if (hn >= HINTS.length) $("#hint").style.display = "none"; };
+    draw();
+  },
+
+  simon() {
+    const LEN = 5;
+    const seq = Array.from({ length: LEN }, () => Math.floor(Math.random() * 4));
+    let level = 1, input = [], playing = false, ctx = null;
+    const tones = [330, 392, 494, 587];
+    card.innerHTML = `
+      <span class="tag">Испытание 4 · Гирлянда</span>
+      <h2>Почини гирлянду</h2>
+      <p>Гирлянда на почте помнит свою мелодию огоньков. Смотри, в каком порядке мигают лампочки, и <b>повтори</b>. С каждым разом огоньков на один больше. Дойди до ${LEN}!</p>
+      <div class="bulbs">${[0, 1, 2, 3].map(i => `<button class="bulb b${i}" data-i="${i}" aria-label="лампочка ${i + 1}" disabled></button>`).join("")}</div>
+      <p class="simonstat" id="st">Готов? Включи звук погромче.</p>
+      <button id="go">Старт</button>`;
+    const bulbs = [...card.querySelectorAll(".bulb")], st = $("#st");
+    const beep = i => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = tones[i]; o.type = "triangle"; g.gain.value = .12; o.connect(g); g.connect(ctx.destination); o.start(); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .35); o.stop(ctx.currentTime + .36); } catch (e) {} };
+    const flash = (i, ms) => new Promise(r => { bulbs[i].classList.add("lit"); beep(i); setTimeout(() => { bulbs[i].classList.remove("lit"); setTimeout(r, 160); }, ms); });
+    const show = async () => {
+      playing = true; input = []; bulbs.forEach(b => b.disabled = true);
+      st.textContent = `Смотри! Огоньков: ${level}`;
+      await new Promise(r => setTimeout(r, 600));
+      for (let k = 0; k < level; k++) await flash(seq[k], 480);
+      st.textContent = "Теперь ты!"; playing = false; bulbs.forEach(b => b.disabled = false);
+    };
+    bulbs.forEach(b => b.onclick = async () => {
+      if (playing) return;
+      const i = +b.dataset.i; flash(i, 220); input.push(i);
+      const k = input.length - 1;
+      if (seq[k] !== i) {
+        bulbs.forEach(x => x.disabled = true); st.style.color = "var(--bad)"; st.textContent = "Ой, не та лампочка! Смотри ещё раз.";
+        setTimeout(() => { st.style.color = ""; show(); }, 1300); return;
+      }
+      if (input.length === level) {
+        bulbs.forEach(x => x.disabled = true);
+        if (level === LEN) { st.style.color = "var(--ok)"; st.textContent = "Гирлянда починена!"; setTimeout(next, 1500); return; }
+        level++; st.style.color = "var(--ok)"; st.textContent = "Верно!";
+        setTimeout(() => { st.style.color = ""; show(); }, 900);
+      }
+    });
+    $("#go").onclick = () => { $("#go").style.display = "none"; show(); };
+  },
+
+  done() {
+    card.className = "card final";
+    card.innerHTML = `
+      <div class="big-emoji">🐧🎉📦</div>
+      <h1>Ледяная почта спасена!</h1>
+      <p>Все посылки доставлены, журнал разгадан, полка сияет, гирлянда горит. Пингвин передаёт тебе пароль дня:</p>
+      <div class="password">${PASSWORD}</div>
+      <p><b>Скажи пароль папе!</b></p>
+      <button class="ghost" id="again">Пройти заново</button>`;
+    $("#again").onclick = () => go(0);
+    confetti();
+  }
+};
+
+function render() {
+  progress();
+  if (STEPS[step] !== "done") card.className = "card";
+  document.onkeydown = null;
+  VIEWS[STEPS[step]]();
+}
+function confetti() {
+  const box = document.getElementById("confetti"), colors = ["#1f8ac0", "#f4b740", "#e8455a", "#2fbf71", "#ffffff"];
+  box.innerHTML = Array.from({ length: 80 }, () => {
+    const l = Math.random() * 100, d = 2.5 + Math.random() * 2.5, del = Math.random() * 1.5, c = colors[Math.floor(Math.random() * colors.length)];
+    return `<i style="left:${l}%;background:${c};animation-duration:${d}s;animation-delay:${del}s"></i>`;
+  }).join("");
+}
+(function snow() {
+  document.getElementById("snow").innerHTML = Array.from({ length: 24 }, () => {
+    const l = Math.random() * 100, d = 8 + Math.random() * 10, del = -Math.random() * 18, s = 10 + Math.random() * 12;
+    return `<i style="left:${l}%;font-size:${s}px;animation-duration:${d}s;animation-delay:${del}s">❄</i>`;
+  }).join("");
+})();
+render();
+</script>
+</body>
+</html>
