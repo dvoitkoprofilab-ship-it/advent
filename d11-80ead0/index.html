@@ -308,7 +308,16 @@ const VIEWS = {
       <p class="simonstat" id="st">Готов? Включи звук погромче.</p>
       <button id="go">Старт</button>`;
     const bulbs = [...card.querySelectorAll(".bulb")], st = $("#st");
-    const beep = i => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = tones[i]; o.type = "triangle"; g.gain.value = .12; o.connect(g); g.connect(ctx.destination); o.start(); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .35); o.stop(ctx.currentTime + .36); } catch (e) {} };
+    // Телефоны разрешают звук, только если он включён прямо в момент нажатия.
+    const unlock = () => {
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = "playback"; // iPhone: звук и при беззвучном режиме
+        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === "suspended") ctx.resume();
+        const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0);
+      } catch (e) {}
+    };
+    const beep = i => { try { if (!ctx) return; if (ctx.state === "suspended") ctx.resume(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = tones[i]; o.type = "triangle"; g.gain.value = .12; o.connect(g); g.connect(ctx.destination); o.start(); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .35); o.stop(ctx.currentTime + .36); } catch (e) {} };
     const flash = (i, ms) => new Promise(r => { bulbs[i].classList.add("lit"); beep(i); setTimeout(() => { bulbs[i].classList.remove("lit"); setTimeout(r, 160); }, ms); });
     const show = async () => {
       playing = true; input = []; bulbs.forEach(b => b.disabled = true);
@@ -319,6 +328,7 @@ const VIEWS = {
     };
     bulbs.forEach(b => b.onclick = async () => {
       if (playing) return;
+      unlock();
       const i = +b.dataset.i; flash(i, 220); input.push(i);
       const k = input.length - 1;
       if (seq[k] !== i) {
@@ -332,7 +342,7 @@ const VIEWS = {
         setTimeout(() => { st.style.color = ""; show(); }, 900);
       }
     });
-    $("#go").onclick = () => { $("#go").style.display = "none"; show(); };
+    $("#go").onclick = () => { unlock(); $("#go").style.display = "none"; show(); };
   },
 
   done() {
