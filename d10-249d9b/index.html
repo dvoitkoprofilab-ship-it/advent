@@ -7,31 +7,17 @@
 <title>Праздничная почта</title>
 <style>
   :root {
-    --bg: #1d2a4d;
-    --bg2: #2b3d6b;
-    --card: #fffaf0;
-    --ink: #2a2233;
-    --muted: #6f6578;
-    --accent: #e8455a;
-    --accent-ink: #ffffff;
-    --gold: #f4b740;
-    --ok: #2f9e6b;
-    --line: #e7dccb;
-    --kid: #3a7bd5;
-    --mom: #c2408f;
-    --both: #8a5cd1;
+    --bg: #1d2a4d; --bg2: #2b3d6b; --card: #fffaf0; --ink: #2a2233; --muted: #6f6578;
+    --accent: #e8455a; --gold: #f4b740; --ok: #2f9e6b; --line: #e7dccb;
+    --kid: #3a7bd5; --mom: #c2408f; --both: #8a5cd1;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; }
   body {
-    min-height: 100vh;
-    background: radial-gradient(circle at 20% 0%, var(--bg2), var(--bg) 70%);
-    background-attachment: fixed;
-    color: var(--ink);
+    min-height: 100vh; background: radial-gradient(circle at 20% 0%, var(--bg2), var(--bg) 70%);
+    background-attachment: fixed; color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    font-size: 18px;
-    line-height: 1.45;
-    padding: 20px 16px 40px;
+    font-size: 18px; line-height: 1.45; padding: 20px 16px 40px;
   }
   .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
   .snow i { position: absolute; top: -10px; color: #fff; opacity: .7; animation: fall linear infinite; }
@@ -40,74 +26,73 @@
   .progress { display: flex; gap: 6px; margin: 0 0 14px; }
   .progress span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); }
   .progress span.done { background: var(--gold); }
-  .card {
-    background: var(--card);
-    border-radius: 18px;
-    padding: 22px 18px 20px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.25);
-  }
-  .who {
-    display: inline-block; font-size: 14px; font-weight: 700; letter-spacing: .03em;
-    color: #fff; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
-  }
-  .who.kid { background: var(--kid); }
-  .who.mom { background: var(--mom); }
-  .who.both { background: var(--both); }
+  .card { background: var(--card); border-radius: 18px; padding: 22px 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .who { display: inline-block; font-size: 14px; font-weight: 700; color: #fff; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .who.kid { background: var(--kid); } .who.mom { background: var(--mom); } .who.both { background: var(--both); }
   h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; }
   h2 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; }
   p { margin: 0 0 12px; }
   .big-emoji { font-size: 54px; text-align: center; margin: 4px 0 8px; }
-  ol.facts { padding-left: 0; list-style: none; margin: 12px 0 16px; counter-reset: f; }
-  ol.facts li {
-    counter-increment: f; background: #fff; border: 1px solid var(--line); border-radius: 12px;
-    padding: 10px 12px 10px 46px; margin-bottom: 8px; position: relative;
-  }
-  ol.facts li::before {
-    content: counter(f); position: absolute; left: 12px; top: 9px; width: 24px; height: 24px;
-    border-radius: 50%; background: var(--gold); color: var(--ink); font-weight: 700;
-    font-size: 15px; display: flex; align-items: center; justify-content: center;
-  }
-  .choices { display: grid; gap: 8px; margin: 10px 0 6px; }
   button {
     font: inherit; border: 0; border-radius: 12px; padding: 14px 16px; cursor: pointer;
-    background: var(--accent); color: var(--accent-ink); font-weight: 700; width: 100%;
-    touch-action: manipulation;
+    background: var(--accent); color: #fff; font-weight: 700; width: 100%; touch-action: manipulation;
   }
-  button.choice { background: #fff; color: var(--ink); border: 2px solid var(--line); font-weight: 600; text-align: left; }
-  button.choice.wrong { border-color: var(--accent); background: #fdecee; }
-  button.choice.right { border-color: var(--ok); background: #e7f6ee; }
-  button.secondary { background: transparent; color: var(--muted); font-weight: 500; padding: 8px; margin-top: 6px; }
-  input[type=text] {
-    font: inherit; width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--line);
-    background: #fff; color: var(--ink); text-transform: uppercase; letter-spacing: .08em; margin: 6px 0 10px;
-  }
-  input[type=text]:focus { outline: none; border-color: var(--gold); }
-  .msg { min-height: 1.4em; font-size: 16px; margin: 4px 0 0; }
-  .msg.bad { color: var(--accent); }
-  .msg.good { color: var(--ok); font-weight: 700; }
-  .go {
-    background: #fff4d6; border: 2px dashed var(--gold); border-radius: 12px; padding: 12px 14px; margin: 12px 0;
-  }
-  .cipher {
-    font-size: 34px; font-weight: 800; letter-spacing: .25em; text-align: center; margin: 10px 0 12px;
-    color: var(--mom);
-  }
-  .alphabet {
-    display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; font-size: 14px; text-align: center;
-    margin: 0 0 14px;
-  }
-  .alphabet b { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 3px 0; font-weight: 600; }
-  .series { font-size: 28px; font-weight: 800; text-align: center; margin: 8px 0 12px; letter-spacing: .04em; }
+  button:disabled { opacity: .45; }
+  button.ghost { background: transparent; color: var(--muted); font-weight: 500; padding: 8px; margin-top: 6px; }
+  button.light { background: #fff; color: var(--ink); border: 2px solid var(--line); font-weight: 600; }
+  .row { display: flex; gap: 8px; }
+  .msg { min-height: 1.4em; font-size: 16px; margin: 8px 0 0; }
+  .msg.bad { color: var(--accent); } .msg.good { color: var(--ok); font-weight: 700; }
   .hint { font-size: 15px; color: var(--muted); }
-  .words { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 10px 0 14px; }
-  .words span { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; font-weight: 700; letter-spacing: .05em; }
+  .hintbox { background: #fff4d6; border: 2px dashed var(--gold); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; font-size: 16px; }
+
+  /* Сейф */
+  .clues { margin: 6px 0 14px; display: grid; gap: 8px; }
+  .clue { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+  .digits { display: flex; gap: 4px; flex: none; }
+  .digits b { width: 30px; height: 36px; border-radius: 7px; background: var(--ink); color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; }
+  .clue span { font-size: 15px; line-height: 1.3; }
+  .lock { display: flex; justify-content: center; gap: 12px; margin: 6px 0 14px; }
+  .wheel { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .wheel button { width: 64px; padding: 6px 0; background: #efe6d6; color: var(--ink); font-size: 18px; }
+  .wheel .val { width: 64px; height: 72px; border-radius: 12px; background: var(--ink); color: var(--gold); font-size: 40px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+  /* Анаграммы */
+  .slots { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; min-height: 48px; margin: 10px 0 12px; }
+  .slots b { width: 24px; height: 42px; border-bottom: 3px solid var(--mom); font-size: 24px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2px; }
+  .tiles { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 12px; }
+  .tiles button { width: 46px; height: 50px; padding: 0; font-size: 22px; background: #fff; color: var(--ink); border: 2px solid var(--line); }
+  .tiles button.used { visibility: hidden; }
+  .wordcount { text-align: center; font-size: 15px; color: var(--muted); margin-bottom: 4px; }
+
+  /* Угадай меня */
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 6px; }
+  .opts button { background: #fff; color: var(--ink); border: 2px solid var(--line); font-weight: 600; padding: 14px 8px; }
+  .opts button.pick { border-color: var(--kid); background: #e8f0fc; }
+  .opts button.match { border-color: var(--ok); background: #e7f6ee; }
+  .opts button.miss { border-color: var(--accent); background: #fdecee; }
+  .score { font-size: 40px; font-weight: 800; text-align: center; color: var(--mom); margin: 6px 0; }
+  .qnum { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+  .shield { text-align: center; font-size: 70px; margin: 10px 0; }
+
+  /* Свечи */
+  .cake { position: relative; margin: 10px auto 6px; width: 270px; }
+  .candles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 12px; }
+  .candle { background: transparent; border: 0; padding: 0; height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .flame { width: 20px; height: 28px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 50% 70%, #fff6c2, #f4b740 55%, #e8455a); opacity: 0; transform: scale(.4); transition: all .2s; box-shadow: 0 0 18px #f4b740; }
+  .candle.on .flame { opacity: 1; transform: scale(1); animation: flick .6s ease-in-out infinite alternate; }
+  @keyframes flick { to { transform: scale(1.08) rotate(3deg); } }
+  .stick { width: 16px; height: 48px; border-radius: 4px; margin-top: 4px; background: repeating-linear-gradient(135deg, #fff 0 6px, #f19aa8 6px 12px); }
+  .cakebody { height: 70px; margin-top: -2px; border-radius: 14px 14px 18px 18px; background: linear-gradient(#f7d9a8 0 18px, #c98b5a 18px); position: relative; }
+  .cakebody::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 16px; background: radial-gradient(circle at 12px 0, #fff 10px, transparent 11px) 0 0 / 24px 16px repeat-x; }
+  .taps { text-align: center; font-size: 15px; color: var(--muted); }
+
   .final h1 { text-align: center; color: var(--accent); font-size: 30px; }
   .final p { text-align: center; }
-  .hidden { display: none; }
   .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
   .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: drop linear forwards; }
   @keyframes drop { to { transform: translateY(115vh) rotate(720deg); } }
-  @media (prefers-reduced-motion: reduce) { .snow, .confetti { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .snow, .confetti { display: none; } .candle.on .flame { animation: none; } }
 </style>
 </head>
 <body>
@@ -119,73 +104,55 @@
 <div class="confetti" id="confetti" aria-hidden="true"></div>
 
 <script>
-/* ================== НАСТРОЙКИ ДЛЯ ПАПЫ ==================
-   Здесь можно поменять места тайников, слова на записках и поздравление.
-   Слова сравниваются без учёта регистра, Ё = Е. */
+/* ================== НАСТРОЙКИ ================== */
 const CFG = {
-  // Шаг 1: три места, тайник — ВТОРОЕ из списка (так устроены фразы).
-  places1: ["под подушкой", "у зеркала в ванной", "на книжной полке"],
-  word1: "ТОРТ",                 // слово на записке № 1 (у зеркала)
-  // Шаг 2: мама расшифровывает одно слово — место записки № 2.
-  place2: "ШКАФ",                // одно слово, только русские буквы, без Ё
-  place2Text: "в шкафу",         // как сказать «где» по-русски
-  word2: "СВЕЧИ",                // слово на записке № 2
-  // Шаг 3: числовой ряд 3, 5, 9, 17 → 33. Правильный вариант — второй.
-  places3: ["31 — под пледом", "33 — в кармане маминого пальто", "35 — у телевизора"],
-  place3Text: "в кармане маминого пальто",
-  word3: "ПОДАРОК",              // слово на записке № 3
-  // Финал: код = количество букв в трёх словах.
   greeting: "Мама, с днём рождения! Ты самая лучшая. Мы тебя очень любим!",
   signature: "Твои сын и муж",
-  giftLine: "А теперь закройте глаза и досчитайте до десяти — вас ждёт сюрприз!"
+  giftLine: "А теперь — крепкие обнимашки!",
+  anagrams: ["СЮРПРИЗ", "ПРАЗДНИК", "ИМЕНИННИЦА"],
+  questions: [
+    { q: "Какое время года я люблю больше всего?", qm: "Какое время года он любит больше всего?", o: ["Зима", "Весна", "Лето", "Осень"] },
+    { q: "Какую суперсилу я бы выбрал?", qm: "Какую суперсилу он бы выбрал?", o: ["Летать", "Невидимость", "Читать мысли", "Останавливать время"] },
+    { q: "Что я выбрал бы на праздничный ужин?", qm: "Что он выбрал бы на праздничный ужин?", o: ["Пиццу", "Пельмени", "Бургер", "Суши"] },
+    { q: "Кем я хотел бы побыть один день?", qm: "Кем он хотел бы побыть один день?", o: ["Котом", "Дельфином", "Орлом", "Пандой"] },
+    { q: "За что я больше всего люблю маму?", qm: "За что он больше всего любит тебя, по его словам?", o: ["За обнимашки", "За вкусную еду", "За то, что помогает", "За то, что смешит"] }
+  ]
 };
-/* ======================================================== */
+/* Код сейфа 716 — проверен перебором, решение единственное. */
+const SAFE = "716";
+const CLUES = [
+  ["5", "6", "1", "Две цифры есть в коде, но <b>обе стоят не на своих местах</b>."],
+  ["7", "0", "5", "Одна цифра есть в коде и <b>стоит на своём месте</b>."],
+  ["1", "0", "6", "Две цифры есть в коде: <b>одна на своём месте, другая — нет</b>."],
+  ["3", "9", "7", "Одна цифра есть в коде, но <b>стоит не на своём месте</b>."]
+];
+const SAFE_HINTS = [
+  "Подсказка 1: сравни строки 5 6 1 и 1 0 6. Какие цифры могут быть в обеих?",
+  "Подсказка 2: в коде точно есть 1 и 6. Теперь посмотри, где они стоять не могут.",
+  "Подсказка 3: цифра 6 стоит последней. Осталось понять, какая цифра первая."
+];
+/* ============================================== */
 
-const ABC = "абвгдежзийклмнопрстуфхцчшщъыьэюя";
-const norm = s => (s || "").toLowerCase().replace(/ё/g, "е").replace(/[^а-яa-z0-9]/g, "");
-const shift = w => [...w.toLowerCase()].map(ch => {
-  const i = ABC.indexOf(ch); return i < 0 ? ch : ABC[(i + 1) % ABC.length];
-}).join("").toUpperCase();
-const code = [CFG.word1, CFG.word2, CFG.word3].map(w => norm(w).length).join("");
-
-const STEPS = ["intro", "s1", "s1note", "s2", "s2note", "s3", "s3note", "final", "done"];
-const KEY = "prazdnichnaya-pochta-10-12";
+const STEPS = ["intro", "safe", "anagram", "guessIntro", "guessKid", "guessMom", "guessResult", "candles", "done"];
+const KEY = "prazdnichnaya-pochta-10-12-v2";
 let step = 0;
 try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 0 && v < STEPS.length) step = v; } catch (e) {}
+// Ответы игры «Угадай меня» хранятся только в памяти страницы и никуда не отправляются.
+let kidPicks = [], momPicks = [];
 
 const card = document.getElementById("card");
+const $ = s => card.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function save() { try { localStorage.setItem(KEY, String(step)); } catch (e) {} }
 function go(n) { step = n; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
-function next() { go(step + 1); }
+const next = () => go(step + 1);
+const badge = w => `<span class="who ${w}">${w === "kid" ? "Задание для тебя" : w === "mom" ? "Задание для мамы" : "Вместе"}</span>`;
 
 function progress() {
-  const total = 7, doneCount = Math.min(step, total);
-  document.getElementById("progress").innerHTML =
-    Array.from({ length: total }, (_, i) => `<span class="${i < doneCount ? "done" : ""}"></span>`).join("");
-}
-
-function wordStep({ who, title, where, word, nextText }) {
-  card.innerHTML = `
-    <span class="who ${who}">${who === "kid" ? "Задание для тебя" : who === "mom" ? "Задание для мамы" : "Вместе"}</span>
-    <h2>${title}</h2>
-    <div class="go">📍 Записка спрятана <b>${esc(where)}</b>. Найди её!</div>
-    <p>Впиши слово с записки:</p>
-    <input type="text" id="w" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="слово с записки">
-    <button id="ok">Проверить</button>
-    <p class="msg" id="m"></p>`;
-  const inp = document.getElementById("w"), m = document.getElementById("m");
-  const check = () => {
-    if (norm(inp.value) === norm(word)) {
-      m.className = "msg good"; m.textContent = "Верно! " + nextText;
-      setTimeout(next, 1100);
-    } else {
-      m.className = "msg bad"; m.textContent = inp.value.trim() ? "Не то слово. Посмотри на записку внимательнее." : "Сначала найди записку и впиши слово.";
-    }
-  };
-  document.getElementById("ok").onclick = check;
-  inp.onkeydown = e => { if (e.key === "Enter") check(); };
+  const marks = [1, 2, 6, 7, 8]; // этапы: старт, сейф, слова, игра, свечи
+  const done = marks.filter(m => step >= m).length;
+  document.getElementById("progress").innerHTML = marks.map((_, i) => `<span class="${i < done ? "done" : ""}"></span>`).join("");
 }
 
 const VIEWS = {
@@ -193,122 +160,130 @@ const VIEWS = {
     card.innerHTML = `
       <div class="big-emoji">🎂✉️</div>
       <h1>Праздничная почта</h1>
-      <p>Сегодня у мамы день рождения! Снежная почта прислала секретное задание, и пройти его можно только <b>вдвоём</b>.</p>
-      <p>Некоторые задания — для тебя <span class="who kid" style="margin:0 2px">ты</span>, некоторые — для мамы <span class="who mom" style="margin:0 2px">мама</span>. Передавайте телефон друг другу и помогайте, но не подсказывайте сразу!</p>
-      <p>В конце вас ждёт секретный код и сюрприз.</p>
+      <p>Сегодня у мамы день рождения! Снежная почта прислала праздничный торт, но он заперт в сейфе, а свечи на нём не горят.</p>
+      <p>Открыть сейф и зажечь свечи можно только <b>вдвоём</b>. Одни задания для тебя, другие для мамы, а некоторые — вместе. Передавайте телефон друг другу!</p>
       <button id="b">Начать</button>`;
-    document.getElementById("b").onclick = next;
+    $("#b").onclick = next;
   },
 
-  s1() {
-    const [a, b, c] = CFG.places1;
+  safe() {
+    let code = [0, 0, 0], hintN = 0;
     card.innerHTML = `
-      <span class="who kid">Задание для тебя</span>
-      <h2>Где первая записка?</h2>
-      <p>Почтальон спрятал записку в одном из трёх мест: <b>${esc(a)}</b>, <b>${esc(b)}</b> или <b>${esc(c)}</b>.</p>
-      <p>Из трёх фраз <b>правдива ровно одна</b>:</p>
-      <ol class="facts">
-        <li>Записка ${esc(a)} или ${esc(b)}.</li>
-        <li>Записка не ${esc(b)}.</li>
-        <li>Записка ${esc(c)}.</li>
-      </ol>
-      <p class="hint">Проверь каждое место: сколько фраз станет правдой, если записка там?</p>
-      <div class="choices">
-        <button class="choice" data-i="0">${esc(a)}</button>
-        <button class="choice" data-i="1">${esc(b)}</button>
-        <button class="choice" data-i="2">${esc(c)}</button>
-      </div>
-      <p class="msg" id="m"></p>`;
-    const m = document.getElementById("m");
-    card.querySelectorAll(".choice").forEach(btn => btn.onclick = () => {
-      if (btn.dataset.i === "1") {
-        btn.classList.add("right"); m.className = "msg good";
-        m.textContent = "Точно! Тут правдива только фраза № 1.";
-        setTimeout(next, 1200);
-      } else {
-        btn.classList.add("wrong"); m.className = "msg bad";
-        m.textContent = "Если записка там, правдивы сразу две фразы. Попробуй другое место!";
-      }
+      ${badge("kid")}
+      <h2>Взломай сейф с тортом</h2>
+      <p>Код из трёх <b>разных</b> цифр. Взломщики оставили подсказки:</p>
+      <div class="clues">${CLUES.map(c => `<div class="clue"><div class="digits"><b>${c[0]}</b><b>${c[1]}</b><b>${c[2]}</b></div><span>${c[3]}</span></div>`).join("")}</div>
+      <div class="lock">${[0, 1, 2].map(i => `<div class="wheel"><button data-i="${i}" data-d="1" aria-label="больше">▲</button><div class="val" id="v${i}">0</div><button data-i="${i}" data-d="-1" aria-label="меньше">▼</button></div>`).join("")}</div>
+      <button id="open">Открыть сейф</button>
+      <p class="msg" id="m"></p>
+      <div id="hints"></div>
+      <button class="ghost" id="hint">Нужна подсказка</button>`;
+    card.querySelectorAll(".wheel button").forEach(b => b.onclick = () => {
+      const i = +b.dataset.i; code[i] = (code[i] + +b.dataset.d + 10) % 10;
+      $("#v" + i).textContent = code[i]; $("#m").textContent = "";
     });
-  },
-
-  s1note() {
-    wordStep({ who: "kid", title: "Беги за запиской № 1!", where: CFG.places1[1], word: CFG.word1,
-      nextText: "Теперь передай телефон маме." });
-  },
-
-  s2() {
-    const enc = shift(CFG.place2);
-    card.innerHTML = `
-      <span class="who mom">Задание для мамы</span>
-      <h2>Шифровка для именинницы</h2>
-      <p>Следующую записку почтальон спрятал по зашифрованному адресу. В шифре каждая буква заменена <b>следующей</b> по алфавиту: А → Б, Б → В, … Я → А.</p>
-      <div class="cipher">${esc(enc)}</div>
-      <div class="alphabet">${[...ABC.toUpperCase()].map(ch => `<b>${ch}</b>`).join("")}</div>
-      <p>Впиши расшифрованное слово:</p>
-      <input type="text" id="w" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="адрес">
-      <button id="ok">Проверить</button>
-      <p class="msg" id="m"></p>`;
-    const inp = document.getElementById("w"), m = document.getElementById("m");
-    const check = () => {
-      if (norm(inp.value) === norm(CFG.place2)) { m.className = "msg good"; m.textContent = "Расшифровано!"; setTimeout(next, 900); }
-      else { m.className = "msg bad"; m.textContent = "Пока не то. Каждую букву нужно сдвинуть на одну НАЗАД по алфавиту."; }
+    $("#open").onclick = () => {
+      const m = $("#m");
+      if (code.join("") === SAFE) {
+        m.className = "msg good"; m.textContent = "Щёлк! Сейф открыт, торт спасён! Теперь передай телефон маме.";
+        $("#open").disabled = true; setTimeout(next, 1800);
+      } else { m.className = "msg bad"; m.textContent = "Сейф не открылся. Проверь код по каждой подсказке."; }
     };
-    document.getElementById("ok").onclick = check;
-    inp.onkeydown = e => { if (e.key === "Enter") check(); };
+    $("#hint").onclick = () => {
+      if (hintN < SAFE_HINTS.length) { $("#hints").insertAdjacentHTML("beforeend", `<div class="hintbox">${SAFE_HINTS[hintN++]}</div>`); }
+      if (hintN >= SAFE_HINTS.length) $("#hint").style.display = "none";
+    };
   },
 
-  s2note() {
-    wordStep({ who: "both", title: "Записка № 2", where: CFG.place2Text, word: CFG.word2,
-      nextText: "Следующее задание снова для тебя!" });
+  anagram() {
+    let w = 0;
+    const draw = () => {
+      const word = CFG.anagrams[w];
+      let letters = shuffle([...word]); if (letters.join("") === word) letters = shuffle(letters);
+      let typed = [];
+      card.innerHTML = `
+        ${badge("mom")}
+        <h2>Перепутанные буквы</h2>
+        <p>Почтальон уронил праздничные слова, и буквы перепутались. Нажимай на буквы по порядку и собери слово.</p>
+        <div class="wordcount">Слово ${w + 1} из ${CFG.anagrams.length}</div>
+        <div class="slots">${[...word].map((_, i) => `<b id="s${i}"></b>`).join("")}</div>
+        <div class="tiles">${letters.map((l, i) => `<button data-i="${i}">${l}</button>`).join("")}</div>
+        <div class="row"><button class="light" id="back">⌫ Стереть</button><button class="light" id="clear">Заново</button></div>
+        <p class="msg" id="m"></p>`;
+      const tiles = [...card.querySelectorAll(".tiles button")];
+      const paint = () => [...word].forEach((_, i) => $("#s" + i).textContent = typed[i] ? letters[typed[i].i] : "");
+      tiles.forEach(t => t.onclick = () => {
+        if (typed.length >= word.length) return;
+        typed.push({ i: +t.dataset.i }); t.classList.add("used"); paint();
+        if (typed.length === word.length) {
+          const got = typed.map(x => letters[x.i]).join(""), m = $("#m");
+          if (got === word) {
+            m.className = "msg good"; m.textContent = w < CFG.anagrams.length - 1 ? "Верно! Следующее слово…" : "Все слова собраны! Теперь вы играете вместе.";
+            setTimeout(() => { w++; w < CFG.anagrams.length ? draw() : next(); }, 1200);
+          } else { m.className = "msg bad"; m.textContent = "Такого слова нет. Сотри пару букв и попробуй ещё."; }
+        }
+      });
+      $("#back").onclick = () => { const x = typed.pop(); if (x) tiles[x.i].classList.remove("used"); $("#m").textContent = ""; paint(); };
+      $("#clear").onclick = () => { typed = []; tiles.forEach(t => t.classList.remove("used")); $("#m").textContent = ""; paint(); };
+    };
+    draw();
   },
 
-  s3() {
+  guessIntro() {
+    kidPicks = []; momPicks = [];
     card.innerHTML = `
-      <span class="who kid">Задание для тебя</span>
-      <h2>Числовой адрес</h2>
-      <p>Продолжи ряд — и узнаешь номер последнего тайника.</p>
-      <div class="series">3, 5, 9, 17, __</div>
-      <p class="hint">Посмотри, на сколько растёт каждое следующее число.</p>
-      <div class="choices">
-        ${CFG.places3.map((p, i) => `<button class="choice" data-i="${i}">${esc(p)}</button>`).join("")}
-      </div>
-      <p class="msg" id="m"></p>`;
-    const m = document.getElementById("m");
-    card.querySelectorAll(".choice").forEach(btn => btn.onclick = () => {
-      if (btn.dataset.i === "1") {
-        btn.classList.add("right"); m.className = "msg good";
-        m.textContent = "Верно: +2, +4, +8, а дальше +16. 17 + 16 = 33!";
-        setTimeout(next, 1500);
-      } else {
-        btn.classList.add("wrong"); m.className = "msg bad";
-        m.textContent = "Не сходится. Выпиши, сколько прибавляется каждый раз.";
-      }
+      ${badge("both")}
+      <h2>Насколько хорошо мама тебя знает?</h2>
+      <p>Сейчас будет ${CFG.questions.length} вопросов про тебя. Сначала <b>ты</b> тайно выбираешь ответы. Мама в это время не подглядывает!</p>
+      <p>Потом мама угадывает, что ты выбрал. Посмотрим, сколько будет совпадений!</p>
+      <div class="shield">🙈</div>
+      <button id="b">Мама отвернулась — начинаю</button>`;
+    $("#b").onclick = next;
+  },
+
+  guessKid() { quiz("kid"); },
+  guessMom() { quiz("mom"); },
+
+  guessResult() {
+    if (kidPicks.length !== CFG.questions.length || momPicks.length !== CFG.questions.length) { go(STEPS.indexOf("guessIntro")); return; }
+    const hits = kidPicks.filter((k, i) => k === momPicks[i]).length;
+    const verdict = hits === CFG.questions.length ? "Мама знает тебя на все сто!" : hits >= 3 ? "Мама отлично тебя знает!" : hits >= 1 ? "Мама кое-что знает, а кое-что ты её удивил!" : "Ого, сплошные сюрпризы! Расскажи маме, почему так.";
+    card.innerHTML = `
+      ${badge("both")}
+      <h2>Результат</h2>
+      <div class="score">${hits} из ${CFG.questions.length}</div>
+      <p style="text-align:center"><b>${verdict}</b></p>
+      <div>${CFG.questions.map((q, i) => `<p class="hint" style="margin:0 0 6px">${esc(q.qm)}<br>ты: <b>${esc(q.o[kidPicks[i]])}</b> · мама: <b>${esc(q.o[momPicks[i]])}</b> ${kidPicks[i] === momPicks[i] ? "✅" : "❌"}</p>`).join("")}</div>
+      <button id="b" style="margin-top:10px">Дальше — к торту!</button>`;
+    $("#b").onclick = next;
+  },
+
+  candles() {
+    const st = Array(9).fill(0); let taps = 0;
+    card.innerHTML = `
+      ${badge("both")}
+      <h2>Зажгите свечи</h2>
+      <p>Торт спасён, теперь нужно зажечь все 9 свечей. Но свечи волшебные: если нажать на одну, она переключается, <b>и её соседи сверху, снизу, слева и справа — тоже</b>.</p>
+      <p class="hint">Нажимайте по очереди: один раз ты, один раз мама.</p>
+      <div class="cake"><div class="candles">${st.map((_, i) => `<button class="candle" data-i="${i}" aria-label="свеча ${i + 1}"><span class="flame"></span><span class="stick"></span></button>`).join("")}</div><div class="cakebody"></div></div>
+      <p class="taps" id="t">Нажатий: 0</p>
+      <div id="hints"></div>
+      <div class="row"><button class="light" id="reset">Погасить все</button><button class="light" id="hint">Подсказка</button></div>`;
+    const btns = [...card.querySelectorAll(".candle")];
+    const paint = () => btns.forEach((b, i) => b.classList.toggle("on", !!st[i]));
+    btns.forEach(b => b.onclick = () => {
+      if (st.every(Boolean)) return;
+      const i = +b.dataset.i, r = Math.floor(i / 3), c = i % 3;
+      [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+        const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < 3 && cc >= 0 && cc < 3) st[rr * 3 + cc] ^= 1;
+      });
+      taps++; $("#t").textContent = "Нажатий: " + taps; paint();
+      if (st.every(Boolean)) { $("#t").innerHTML = "<b style='color:var(--ok)'>Все свечи горят! Загадывай желание, мама!</b>"; setTimeout(next, 2200); }
     });
-  },
-
-  s3note() {
-    wordStep({ who: "both", title: "Последняя записка!", where: CFG.place3Text, word: CFG.word3,
-      nextText: "Осталось собрать код!" });
-  },
-
-  final() {
-    card.innerHTML = `
-      <span class="who both">Вместе</span>
-      <h2>Секретный код</h2>
-      <p>У вас три слова с записок:</p>
-      <div class="words"><span>${esc(CFG.word1)}</span><span>${esc(CFG.word2)}</span><span>${esc(CFG.word3)}</span></div>
-      <p>Код — это <b>количество букв</b> в каждом слове, по порядку. Мама называет первую цифру, ты — вторую, а третью — вместе!</p>
-      <input type="text" id="w" inputmode="numeric" autocomplete="off" placeholder="код из ${code.length} цифр">
-      <button id="ok">Открыть</button>
-      <p class="msg" id="m"></p>`;
-    const inp = document.getElementById("w"), m = document.getElementById("m");
-    const check = () => {
-      if (norm(inp.value) === code) { next(); }
-      else { m.className = "msg bad"; m.textContent = "Замок не открылся. Пересчитайте буквы ещё раз."; }
-    };
-    document.getElementById("ok").onclick = check;
-    inp.onkeydown = e => { if (e.key === "Enter") check(); };
+    $("#reset").onclick = () => { st.fill(0); taps = 0; $("#t").textContent = "Нажатий: 0"; paint(); };
+    let h = 0;
+    const HINTS = ["Можно справиться всего за 5 нажатий.", "Попробуйте начать с центральной свечи.", "Решение: погасите все, потом нажмите центр и четыре угла."];
+    $("#hint").onclick = () => { if (h < HINTS.length) $("#hints").insertAdjacentHTML("beforeend", `<div class="hintbox">${HINTS[h++]}</div>`); };
   },
 
   done() {
@@ -318,40 +293,66 @@ const VIEWS = {
       <h1>С днём рождения!</h1>
       <p style="font-size:20px">${esc(CFG.greeting)}</p>
       <p><i>${esc(CFG.signature)}</i></p>
-      <div class="go" style="text-align:center">${esc(CFG.giftLine)}</div>
-      <p class="hint">Праздничная почта задание выполнила. Ты молодец: адвент-квест на 10 декабря пройден!</p>
-      <button class="secondary" id="again">Пройти заново</button>`;
-    document.getElementById("again").onclick = () => { card.className = "card"; go(0); };
+      <div class="hintbox" style="text-align:center">${esc(CFG.giftLine)}</div>
+      <p class="hint" style="margin-top:12px">Адвент-квест на 10 декабря пройден. Вы отличная команда!</p>
+      <button class="ghost" id="again">Пройти заново</button>`;
+    $("#again").onclick = () => go(0);
     confetti();
   }
 };
 
+function quiz(who) {
+  let i = 0; const picks = who === "kid" ? kidPicks : momPicks; picks.length = 0;
+  const draw = () => {
+    const q = CFG.questions[i];
+    card.innerHTML = `
+      ${badge(who)}
+      <div class="qnum">Вопрос ${i + 1} из ${CFG.questions.length}</div>
+      <h2>${who === "kid" ? esc(q.q) : esc(q.qm)}</h2>
+      <p class="hint">${who === "kid" ? "Выбери честно — мама не смотрит." : "Мама, угадай, что выбрал сын!"}</p>
+      <div class="opts">${q.o.map((o, k) => `<button data-k="${k}">${esc(o)}</button>`).join("")}</div>`;
+    card.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
+      const k = +b.dataset.k; picks[i] = k;
+      card.querySelectorAll(".opts button").forEach(x => x.disabled = true); b.disabled = false;
+      if (who === "kid") b.classList.add("pick");
+      else b.classList.add(k === kidPicks[i] ? "match" : "miss");
+      setTimeout(() => { i++; i < CFG.questions.length ? draw() : (who === "kid" ? handOff() : next()); }, who === "kid" ? 350 : 900);
+    });
+  };
+  const handOff = () => {
+    card.innerHTML = `
+      ${badge("both")}
+      <h2>Готово!</h2>
+      <div class="shield">🤫</div>
+      <p>Твои ответы спрятаны. Теперь отдай телефон маме: пусть угадывает!</p>
+      <button id="b">Я мама, я готова угадывать</button>`;
+    $("#b").onclick = next;
+  };
+  if (who === "mom" && kidPicks.length !== CFG.questions.length) { go(STEPS.indexOf("guessIntro")); return; }
+  draw();
+}
+
 function render() {
   progress();
   if (STEPS[step] !== "done") card.className = "card";
+  // Ответы сына не сохраняются между перезагрузками: если страницу открыли заново посреди игры, игра начинается с начала.
+  if (["guessMom", "guessResult"].includes(STEPS[step]) && kidPicks.length !== CFG.questions.length) step = STEPS.indexOf("guessIntro");
   VIEWS[STEPS[step]]();
-  const inp = card.querySelector("input");
-  if (inp && step !== 0) setTimeout(() => inp.focus({ preventScroll: true }), 50);
 }
 
 function confetti() {
-  const box = document.getElementById("confetti");
-  const colors = ["#e8455a", "#f4b740", "#3a7bd5", "#2f9e6b", "#c2408f", "#ffffff"];
+  const box = document.getElementById("confetti"), colors = ["#e8455a", "#f4b740", "#3a7bd5", "#2f9e6b", "#c2408f", "#ffffff"];
   box.innerHTML = Array.from({ length: 90 }, () => {
-    const l = Math.random() * 100, d = 2.5 + Math.random() * 2.5, del = Math.random() * 1.5;
-    const c = colors[Math.floor(Math.random() * colors.length)];
+    const l = Math.random() * 100, d = 2.5 + Math.random() * 2.5, del = Math.random() * 1.5, c = colors[Math.floor(Math.random() * colors.length)];
     return `<i style="left:${l}%;background:${c};animation-duration:${d}s;animation-delay:${del}s"></i>`;
   }).join("");
 }
-
 (function snow() {
-  const box = document.getElementById("snow");
-  box.innerHTML = Array.from({ length: 24 }, () => {
+  document.getElementById("snow").innerHTML = Array.from({ length: 24 }, () => {
     const l = Math.random() * 100, d = 8 + Math.random() * 10, del = -Math.random() * 18, s = 10 + Math.random() * 12;
     return `<i style="left:${l}%;font-size:${s}px;animation-duration:${d}s;animation-delay:${del}s">❄</i>`;
   }).join("");
 })();
-
 render();
 </script>
 </body>
