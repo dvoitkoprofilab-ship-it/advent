@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Мастерская Деда Мороза</title>
+<style>
+  :root {
+    --bg: #3a1020; --bg2: #6e1f33; --card: #fffaf3; --ink: #2b1d22; --muted: #77646b;
+    --accent: #c0392b; --gold: #f4b740; --ok: #2f9e6b; --bad: #d9475a; --line: #eadccf;
+    --kid: #3a7bd5; --mom: #c2408f; --dad: #2f7d5b; --bro: #e07a1f;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: radial-gradient(circle at 30% 0%, var(--bg2), var(--bg) 70%);
+    background-attachment: fixed; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px; line-height: 1.45; padding: 20px 16px 40px;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .snow i { position: absolute; top: -10px; color: #fff; opacity: .6; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; }
+  .progress { display: flex; gap: 6px; margin: 0 0 14px; }
+  .progress span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); }
+  .progress span.done { background: var(--gold); }
+  .card { background: var(--card); border-radius: 18px; padding: 22px 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .who { display: inline-block; font-size: 14px; font-weight: 700; color: #fff; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .who.kid { background: var(--kid); } .who.mom { background: var(--mom); } .who.dad { background: var(--dad); } .who.bro { background: var(--bro); }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; }
+  h2 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  .big-emoji { font-size: 54px; text-align: center; margin: 4px 0 8px; }
+  button {
+    font: inherit; border: 0; border-radius: 12px; padding: 14px 16px; cursor: pointer;
+    background: var(--accent); color: #fff; font-weight: 700; width: 100%; touch-action: manipulation;
+  }
+  button:disabled { opacity: .45; }
+  button.light { background: #fff; color: var(--ink); border: 2px solid var(--line); font-weight: 600; }
+  button.okb { background: var(--ok); }
+  button.ghost { background: transparent; color: var(--muted); font-weight: 500; padding: 8px; margin-top: 6px; }
+  .row { display: flex; gap: 8px; }
+  .msg { min-height: 1.4em; font-size: 16px; margin: 8px 0 0; }
+  .msg.bad { color: var(--bad); } .msg.good { color: var(--ok); font-weight: 700; }
+  .hint { font-size: 15px; color: var(--muted); }
+  .hintbox { background: #fff4d6; border: 2px dashed var(--gold); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; font-size: 16px; }
+  input[type=text] { font: inherit; width: 100%; padding: 13px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); margin: 4px 0 10px; }
+  input[type=text]:focus { outline: none; border-color: var(--gold); }
+
+  /* Пятнашки */
+  .slide { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(282px, 100%); margin: 10px auto; background: #e9d9c6; padding: 6px; border-radius: 14px; }
+  .slide button { aspect-ratio: 1; padding: 0; font-size: 36px; font-weight: 800; background: linear-gradient(145deg, #e85d4a, #b83226); border-radius: 10px; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
+  .slide button.empty { background: transparent; box-shadow: none; }
+  .slide button.home { background: linear-gradient(145deg, #3fb37a, #23824f); }
+  .lvl { display: flex; justify-content: space-between; font-size: 15px; color: var(--muted); }
+
+  /* Башня */
+  .pegs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 12px 0 6px; }
+  .peg { position: relative; height: 170px; background: #f5ebe0; border: 2px solid var(--line); border-radius: 12px; padding: 0; display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; padding-bottom: 8px; gap: 3px; }
+  .peg::before { content: ""; position: absolute; bottom: 8px; top: 18px; width: 6px; left: calc(50% - 3px); background: #b08b6a; border-radius: 3px; z-index: 0; }
+  .peg.sel { border-color: var(--gold); box-shadow: 0 0 0 3px #f4b74055; }
+  .disk { height: 24px; border-radius: 8px; z-index: 1; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .disk.top { outline: 3px solid var(--gold); }
+  .d1 { width: 34%; background: #f4b740; } .d2 { width: 52%; background: #2fbf71; } .d3 { width: 70%; background: #3a7bd5; } .d4 { width: 88%; background: #c2408f; }
+  .peg .lbl { position: absolute; top: 4px; font-size: 12px; color: var(--muted); font-weight: 700; }
+
+  /* Рецепт */
+  .recipe { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin: 8px 0 12px; }
+  .recipe div { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+  .recipe div:last-child { border: 0; }
+  .ing { display: grid; grid-template-columns: 1fr 110px 26px; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .ing input { margin: 0; text-align: center; font-size: 20px; padding: 10px; }
+  .ing .st { font-size: 20px; }
+
+  /* Охота за буквами */
+  .letters { display: flex; gap: 5px; justify-content: center; margin: 6px 0 12px; flex-wrap: wrap; }
+  .letters b { width: 36px; height: 44px; border-radius: 8px; border: 2px solid var(--line); background: #fff; font-size: 24px; display: flex; align-items: center; justify-content: center; }
+  .letters b.cur { border-color: var(--dad); background: #e7f6ee; }
+  .letters b.done { background: var(--dad); color: #fff; border-color: var(--dad); }
+  .found { font-size: 15px; color: var(--muted); }
+
+  /* Дуэль */
+  .duel { display: flex; flex-direction: column; gap: 8px; }
+  .pad { height: 150px; font-size: 22px; border-radius: 16px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .pad.top { background: var(--bro); transform: rotate(180deg); }
+  .pad.bottom { background: var(--kid); }
+  .light-st { width: 100%; border: 0; font-family: inherit; text-align: center; font-size: 26px; font-weight: 800; padding: 14px; border-radius: 14px; background: #eee3d6; color: var(--ink); }
+  .light-st.go { background: var(--ok); color: #fff; }
+  .light-st.foul { background: var(--bad); color: #fff; }
+  .dscore { display: flex; justify-content: space-around; font-size: 16px; font-weight: 700; }
+
+  .final h1 { text-align: center; color: var(--accent); }
+  .final p { text-align: center; }
+  .password { font-size: 24px; font-weight: 800; letter-spacing: .06em; text-align: center; background: #fff4d6; border: 2px dashed var(--gold); border-radius: 14px; padding: 14px; margin: 10px 0 14px; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: drop linear forwards; }
+  @keyframes drop { to { transform: translateY(115vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow, .confetti { display: none; } }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="card" id="card"></div>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+/* ================== НАСТРОЙКИ ================== */
+const PASSWORD = "ВОЛШЕБНАЯ МАСТЕРСКАЯ";
+const HUNT_WORD = "ПОДАРОК";
+const RECIPE = [ // на 4 порции → нужно на 6 (× 1,5)
+  { name: "Мука", unit: "г", base: 300 },
+  { name: "Мёд", unit: "г", base: 100 },
+  { name: "Яйца", unit: "шт.", base: 2 },
+  { name: "Сахар", unit: "г", base: 80 }
+];
+const DUEL_WIN = 3;
+/* ============================================== */
+
+const STEPS = ["intro", "slide", "hanoi", "recipe", "hunt", "duel", "done"];
+const KEY = "masterskaya-13-12";
+let step = 0;
+try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 0 && v < STEPS.length) step = v; } catch (e) {}
+const card = document.getElementById("card");
+const $ = s => card.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const norm = s => (s || "").toLowerCase().replace(/ё/g, "е").replace(/[^а-я]/g, "");
+function save() { try { localStorage.setItem(KEY, String(step)); } catch (e) {} }
+let cleanup = null;
+function go(n) { if (cleanup) { cleanup(); cleanup = null; } step = n; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+const next = () => go(step + 1);
+const badge = (w, t) => `<span class="who ${w}">${t}</span>`;
+function progress() { document.getElementById("progress").innerHTML = [1, 2, 3, 4, 5, 6].map(m => `<span class="${step >= m ? "done" : ""}"></span>`).join(""); }
+
+const VIEWS = {
+  intro() {
+    card.innerHTML = `
+      <div class="big-emoji">🎅🔧🎁</div>
+      <h1>Мастерская Деда Мороза</h1>
+      <p>Задание на 13 декабря — снова большое, выходное! В мастерской Деда Мороза случился переполох: механизмы перепутались, пирамиду подарков надо перенести, а эльфы не успевают с пряниками.</p>
+      <p>Тебе помогут <span class="who mom" style="margin:0">мама</span> <span class="who dad" style="margin:0">папа</span> и <span class="who bro" style="margin:0">старший брат</span>. Пять испытаний, в конце — пароль дня.</p>
+      <button id="b">Открыть мастерскую</button>`;
+    $("#b").onclick = next;
+  },
+
+  slide() {
+    let t = [1, 2, 3, 4, 5, 6, 7, 8, 0], moves = 0, won = false;
+    const nb = i => [i - 3, i + 3, i % 3 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1].filter(j => j >= 0 && j < 9);
+    // Перемешиваем настоящими ходами — так головоломка всегда решаема.
+    let prev = -1;
+    for (let k = 0; k < 60 || t.join() === "1,2,3,4,5,6,7,8,0"; k++) {
+      const e = t.indexOf(0), opts = nb(e).filter(j => j !== prev), j = opts[Math.floor(Math.random() * opts.length)];
+      [t[e], t[j]] = [t[j], t[e]]; prev = e;
+    }
+    card.innerHTML = `
+      ${badge("kid", "Задание для тебя")}
+      <h2>Механизм заело</h2>
+      <p>Шестерёнки в главном механизме перепутались. Расставь детали по порядку <b>от 1 до 8</b>, а пустое место оставь в правом нижнем углу. Двигать можно только деталь рядом с пустым местом — нажми на неё.</p>
+      <div class="lvl"><span>Детали на месте светятся зелёным</span><span id="mv">Ходов: 0</span></div>
+      <div class="slide" id="g"></div>
+      <p class="msg" id="m"></p>
+      <div id="hints"></div>
+      <button class="ghost" id="hint">Нужна подсказка</button>`;
+    const draw = () => {
+      $("#g").innerHTML = t.map((v, i) => v ? `<button class="${v === i + 1 ? "home" : ""}" data-i="${i}">${v}</button>` : `<button class="empty" disabled aria-label="пусто"></button>`).join("");
+      card.querySelectorAll(".slide button[data-i]").forEach(b => b.onclick = () => {
+        if (won) return; const i = +b.dataset.i, e = t.indexOf(0);
+        if (!nb(e).includes(i)) return;
+        [t[e], t[i]] = [t[i], t[e]]; moves++; $("#mv").textContent = "Ходов: " + moves; draw();
+        if (t.join() === "1,2,3,4,5,6,7,8,0") { won = true; const m = $("#m"); m.className = "msg good"; m.textContent = `Механизм заработал! Ходов: ${moves}.`; setTimeout(next, 2000); }
+      });
+    };
+    const HINTS = ["Собирай по частям: сначала верхнюю строку 1 2 3, и больше её не трогай.", "Потом поставь на место 4 и 7 в левом столбце. Оставшиеся 5, 6, 8 крути «каруселью» вокруг пустого места.", "Если деталь никак не встаёт в угол, отведи соседнюю в сторону и верни её вместе с нужной."];
+    let hn = 0;
+    $("#hint").onclick = () => { if (hn < HINTS.length) $("#hints").insertAdjacentHTML("beforeend", `<div class="hintbox">${HINTS[hn++]}</div>`); if (hn >= HINTS.length) $("#hint").style.display = "none"; };
+    draw();
+  },
+
+  hanoi() {
+    const N = 4; let pegs = [[4, 3, 2, 1], [], []], sel = -1, moves = 0, won = false;
+    card.innerHTML = `
+      ${badge("kid", "Задание для тебя")}
+      <h2>Пирамида подарков</h2>
+      <p>Эльфы сложили пирамиду из 4 коробок на левый склад. Перенеси её целиком на <b>правый склад</b>.</p>
+      <p><b>Правила:</b> за один ход берёшь только <b>одну верхнюю</b> коробку. Большую коробку нельзя ставить на маленькую — подарки сомнутся!</p>
+      <p class="hint">Нажми на склад, откуда брать, потом на склад, куда ставить.</p>
+      <div class="pegs" id="g"></div>
+      <div class="lvl"><span>Самый короткий путь — 15 ходов</span><span id="mv">Ходов: 0</span></div>
+      <p class="msg" id="m"></p>
+      <div id="hints"></div>
+      <div class="row"><button class="light" id="reset">Начать заново</button><button class="light" id="hint">Подсказка</button></div>`;
+    const labels = ["Левый", "Средний", "Правый"];
+    const draw = () => {
+      $("#g").innerHTML = pegs.map((p, k) => `<button class="peg ${sel === k ? "sel" : ""}" data-k="${k}"><span class="lbl">${labels[k]}</span>${p.map((d, n) => `<span class="disk d${d} ${sel === k && n === p.length - 1 ? "top" : ""}"></span>`).join("")}</button>`).join("");
+      card.querySelectorAll(".peg").forEach(b => b.onclick = () => tap(+b.dataset.k));
+    };
+    const tap = k => {
+      if (won) return; const m = $("#m"); m.textContent = "";
+      if (sel < 0) { if (pegs[k].length) sel = k; draw(); return; }
+      if (sel === k) { sel = -1; draw(); return; }
+      const from = pegs[sel], to = pegs[k], d = from[from.length - 1];
+      if (to.length && to[to.length - 1] < d) { m.className = "msg bad"; m.textContent = "Нельзя: большая коробка не встанет на маленькую!"; sel = -1; draw(); return; }
+      to.push(from.pop()); sel = -1; moves++; $("#mv").textContent = "Ходов: " + moves; draw();
+      if (pegs[2].length === N) {
+        won = true; m.className = "msg good";
+        m.textContent = moves === 15 ? "Идеально — ровно 15 ходов! Ты мастер-грузчик!" : `Пирамида перенесена за ${moves} ходов! (Можно и за 15.)`;
+        setTimeout(next, 2400);
+      }
+    };
+    $("#reset").onclick = () => { if (won) return; pegs = [[4, 3, 2, 1], [], []]; sel = -1; moves = 0; $("#mv").textContent = "Ходов: 0"; $("#m").textContent = ""; draw(); };
+    const HINTS = [
+      "Сначала потренируйся мысленно на 2 коробках: маленькую — в середину, большую — вправо, маленькую — на неё.",
+      "Самую маленькую (жёлтую) коробку двигай через ход, и всегда по кругу в одну сторону: левый → средний → правый → левый…",
+      "Между ходами маленькой коробки возможен только один ход другой коробкой — сделай его."
+    ];
+    let hn = 0;
+    $("#hint").onclick = () => { if (hn < HINTS.length) $("#hints").insertAdjacentHTML("beforeend", `<div class="hintbox">${HINTS[hn++]}</div>`); };
+    draw();
+  },
+
+  recipe() {
+    card.innerHTML = `
+      ${badge("mom", "Вместе с мамой")}
+      <h2>Пряники для эльфов</h2>
+      <p>Позови маму! Эльфы нашли рецепт пряников <b>на 4 порции</b>, а печь нужно <b>на 6 порций</b>. Пересчитайте, сколько чего взять.</p>
+      <div class="recipe">${RECIPE.map(r => `<div><span>${r.name}</span><b>${r.base} ${r.unit}</b></div>`).join("")}</div>
+      <p class="hint">Подумайте: сколько нужно на одну порцию? Или: во сколько раз 6 больше, чем 4?</p>
+      ${RECIPE.map((r, i) => `<div class="ing"><span>${r.name}, ${r.unit}</span><input type="text" inputmode="numeric" id="i${i}" autocomplete="off"><span class="st" id="s${i}"></span></div>`).join("")}
+      <button id="ok" style="margin-top:6px">Проверить</button>
+      <p class="msg" id="m"></p>`;
+    $("#ok").onclick = () => {
+      let good = 0;
+      RECIPE.forEach((r, i) => {
+        const v = parseFloat(($("#i" + i).value || "").replace(",", ".")), ok = v === r.base * 1.5;
+        $("#s" + i).textContent = $("#i" + i).value.trim() ? (ok ? "✅" : "❌") : ""; if (ok) good++;
+      });
+      const m = $("#m");
+      if (good === RECIPE.length) { m.className = "msg good"; m.textContent = "Всё верно! Эльфы уже замешивают тесто. (А может, испечёте пряники с мамой по-настоящему?)"; $("#ok").disabled = true; setTimeout(next, 3000); }
+      else { m.className = "msg bad"; m.textContent = "Где-то ошибка. Подсказка: на одну порцию муки нужно 300 : 4 = 75 г."; }
+    };
+  },
+
+  hunt() {
+    const letters = [...HUNT_WORD]; let k = 0; const found = [];
+    const draw = () => {
+      card.innerHTML = `
+        ${badge("dad", "Судья — папа")}
+        <h2>Охота за буквами</h2>
+        <p>Эльфы просят собрать слово из настоящих вещей! Найди дома предмет <b>на каждую букву</b> слова и <b>принеси его папе</b>. Папа — главный судья.</p>
+        <div class="letters">${letters.map((l, i) => `<b class="${i < k ? "done" : i === k ? "cur" : ""}">${l}</b>`).join("")}</div>
+        ${k < letters.length ? `
+          <p>Сейчас нужен предмет на букву <b style="font-size:24px">${letters[k]}</b>. Что ты нашёл?</p>
+          <input type="text" id="w" autocomplete="off" placeholder="например, ${["подушка", "очки", "диван", "апельсин", "ручка", "одеяло", "ключ"][k]}">
+          <button class="okb" id="ok">Принёс — папа подтверждает</button>
+          <p class="msg" id="m"></p>` : ""}
+        ${found.length ? `<p class="found">Уже найдено: ${found.map(esc).join(", ")}</p>` : ""}`;
+      if (k >= letters.length) return;
+      const inp = $("#w"), m = $("#m");
+      const check = () => {
+        const v = norm(inp.value);
+        if (!v) { m.className = "msg bad"; m.textContent = "Напиши, что ты нашёл."; return; }
+        if (v[0] !== norm(letters[k])) { m.className = "msg bad"; m.textContent = `«${inp.value.trim()}» начинается не на ${letters[k]}. Ищи дальше!`; return; }
+        if (found.some(f => norm(f) === v)) { m.className = "msg bad"; m.textContent = "Этот предмет уже был. Найди другой!"; return; }
+        found.push(inp.value.trim()); k++;
+        if (k >= letters.length) { draw(); const done = document.createElement("p"); done.className = "msg good"; done.textContent = "Слово ПОДАРОК собрано! Теперь можно всё разложить обратно 😉"; card.appendChild(done); setTimeout(next, 2600); }
+        else draw();
+      };
+      $("#ok").onclick = check; inp.onkeydown = e => { if (e.key === "Enter") check(); };
+    };
+    draw();
+  },
+
+  duel() {
+    let sc = [0, 0], state = "idle", tmo = null; // 0 — ты (снизу), 1 — брат (сверху)
+    const stop = () => { if (tmo) clearTimeout(tmo); tmo = null; };
+    cleanup = stop;
+    card.innerHTML = `
+      ${badge("bro", "Ты против брата")}
+      <h2>Проверка эльфов на скорость</h2>
+      <p>Позови <b>старшего брата</b>. Положите телефон на стол между собой: брат садится сверху, ты — снизу. Нажмите на середину, чтобы начать раунд. Когда она станет <b>зелёной</b>, жмите на свою кнопку. Кто первый — тот получает очко. Нажал раньше времени — очко сопернику! До ${DUEL_WIN} очков.</p>
+      <div class="duel">
+        <button class="pad top" id="p1">Брат: жми здесь</button>
+        <div class="dscore"><span>Брат: <span id="s1">0</span></span><span>Ты: <span id="s0">0</span></span></div>
+        <button class="light-st" id="lt">Нажми сюда — старт раунда</button>
+        <button class="pad bottom" id="p0">Ты: жми здесь</button>
+      </div>
+      <p class="msg" id="m"></p>`;
+    const lt = $("#lt");
+    const upd = () => { $("#s0").textContent = sc[0]; $("#s1").textContent = sc[1]; };
+    const end = () => {
+      if (Math.max(...sc) < DUEL_WIN) { setTimeout(() => { if (state === "idle") lt.textContent += " · Нажми — новый раунд"; }, 700); return; }
+      const m = $("#m"); m.className = "msg good";
+      m.textContent = `${sc[0] > sc[1] ? "Ты победил" : "Брат победил"} со счётом ${Math.max(...sc)}:${Math.min(...sc)}! Оба — самые быстрые эльфы мастерской.`;
+      state = "over"; setTimeout(next, 2800);
+    };
+    const press = who => {
+      if (state === "wait") { stop(); state = "idle"; sc[1 - who]++; upd(); lt.className = "light-st foul"; lt.textContent = (who ? "Брат" : "Ты") + ": фальстарт!"; end(); }
+      else if (state === "go") { state = "idle"; sc[who]++; upd(); lt.className = "light-st"; lt.textContent = (who ? "Брат" : "Ты") + " быстрее!"; end(); }
+    };
+    $("#p0").addEventListener("pointerdown", e => { e.preventDefault(); press(0); });
+    $("#p1").addEventListener("pointerdown", e => { e.preventDefault(); press(1); });
+    lt.onclick = () => {
+      if (state !== "idle") return;
+      state = "wait"; lt.className = "light-st"; lt.textContent = "Приготовились…";
+      tmo = setTimeout(() => { state = "go"; lt.className = "light-st go"; lt.textContent = "ЖМИ!"; }, 1500 + Math.random() * 3000);
+    };
+  },
+
+  done() {
+    card.className = "card final";
+    card.innerHTML = `
+      <div class="big-emoji">🎅✨🎁</div>
+      <h1>Мастерская снова работает!</h1>
+      <p>Механизм крутится, подарки перенесены, пряники в печи, слово собрано, а эльфы прошли проверку на скорость. Дед Мороз передаёт пароль дня:</p>
+      <div class="password">${PASSWORD}</div>
+      <p><b>Скажи пароль папе!</b></p>
+      <button class="ghost" id="again">Пройти заново</button>`;
+    $("#again").onclick = () => go(0);
+    confetti();
+  }
+};
+
+function render() { progress(); if (STEPS[step] !== "done") card.className = "card"; VIEWS[STEPS[step]](); }
+function confetti() {
+  const box = document.getElementById("confetti"), colors = ["#c0392b", "#f4b740", "#2fbf71", "#3a7bd5", "#ffffff"];
+  box.innerHTML = Array.from({ length: 80 }, () => {
+    const l = Math.random() * 100, d = 2.5 + Math.random() * 2.5, del = Math.random() * 1.5, c = colors[Math.floor(Math.random() * colors.length)];
+    return `<i style="left:${l}%;background:${c};animation-duration:${d}s;animation-delay:${del}s"></i>`;
+  }).join("");
+}
+(function snow() {
+  document.getElementById("snow").innerHTML = Array.from({ length: 24 }, () => {
+    const l = Math.random() * 100, d = 8 + Math.random() * 10, del = -Math.random() * 18, s = 10 + Math.random() * 12;
+    return `<i style="left:${l}%;font-size:${s}px;animation-duration:${d}s;animation-delay:${del}s">❄</i>`;
+  }).join("");
+})();
+render();
+</script>
+</body>
+</html>
