@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Котельная Деда Мороза</title>
+<style>
+  :root {
+    --bg: #3a1a12; --bg2: #7a3a22; --card: #f6fbff; --ink: #1f2a37; --muted: #5d6b7a;
+    --accent: #d0602a; --gold: #f4b740; --ok: #2f9e6b; --bad: #d9475a; --line: #d6e4ef;
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: radial-gradient(circle at 80% 0%, var(--bg2), var(--bg) 70%);
+    background-attachment: fixed; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px; line-height: 1.45; padding: 20px 16px 40px;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .snow i { position: absolute; top: -10px; color: #fff; opacity: .7; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; }
+  .progress { display: flex; gap: 6px; margin: 0 0 14px; }
+  .progress span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); }
+  .progress span.done { background: var(--gold); }
+  .card { background: var(--card); border-radius: 18px; padding: 22px 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .tag { display: inline-block; font-size: 14px; font-weight: 700; color: #fff; background: var(--accent); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; }
+  h2 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  .big-emoji { font-size: 54px; text-align: center; margin: 4px 0 8px; }
+  .time { display: inline-block; font-size: 14px; color: var(--muted); background: #eef3f8; border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+  button {
+    font: inherit; border: 0; border-radius: 12px; padding: 14px 16px; cursor: pointer;
+    background: var(--accent); color: #fff; font-weight: 700; width: 100%; touch-action: manipulation;
+  }
+  button:disabled { opacity: .45; }
+  button.light { background: #fff; color: var(--ink); border: 2px solid var(--line); font-weight: 600; }
+  button.ghost { background: transparent; color: var(--muted); font-weight: 500; padding: 8px; margin-top: 6px; }
+  .row { display: flex; gap: 8px; }
+  .msg { min-height: 1.4em; font-size: 16px; margin: 8px 0 0; }
+  .msg.bad { color: var(--bad); } .msg.good { color: var(--ok); font-weight: 700; }
+  .hint { font-size: 15px; color: var(--muted); }
+  .hintbox { background: #fff4d6; border: 2px dashed var(--gold); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; font-size: 16px; }
+  input[type=text] { font: inherit; width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); font-size: 22px; text-align: center; margin: 4px 0 10px; }
+  input[type=text]:focus { outline: none; border-color: var(--gold); }
+
+  .pipes { display: grid; grid-template-columns: repeat(4, 66px); grid-auto-rows: 66px; gap: 3px; justify-content: center; margin: 10px 0; background: #e2d6cc; padding: 6px; border-radius: 14px; width: max-content; margin-left: auto; margin-right: auto; }
+  .pipes button { padding: 0; border-radius: 8px; background: #fbf7f2; position: relative; }
+  .pipes svg { width: 100%; height: 100%; display: block; transition: transform .18s; }
+  .pipes .ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 26px; pointer-events: none; }
+  .clocks { display: flex; gap: 12px; justify-content: center; margin: 8px 0; }
+  .clocks figure { margin: 0; text-align: center; font-size: 14px; color: var(--muted); }
+  .clocks svg { width: 140px; height: 140px; display: block; }
+  .set { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+  .set button { padding: 12px 0; font-size: 16px; background: #fff; color: var(--ink); border: 2px solid var(--line); }
+
+  .final h1 { text-align: center; color: var(--accent); }
+  .final p { text-align: center; }
+  .password { font-size: 28px; font-weight: 800; letter-spacing: .08em; text-align: center; color: var(--ink); background: #fff4d6; border: 2px dashed var(--gold); border-radius: 14px; padding: 14px; margin: 10px 0 14px; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: drop linear forwards; }
+  @keyframes drop { to { transform: translateY(115vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow, .confetti { display: none; } }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="card" id="card"></div>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+const PASSWORD = "ГОРЯЧИЙ КОТЁЛ";
+const STEPS = ["intro", "pipes", "clock", "done"];
+const KEY = "kotelnaya-16-12";
+let step = 0;
+try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 0 && v < STEPS.length) step = v; } catch (e) {}
+const card = document.getElementById("card");
+const $ = s => card.querySelector(s);
+function save() { try { localStorage.setItem(KEY, String(step)); } catch (e) {} }
+function go(n) { step = n; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+const next = () => go(step + 1);
+function progress() {
+  document.getElementById("progress").innerHTML = STEPS.slice(1).map((s, k) => `<span class="${step >= k + 1 ? "done" : ""}"></span>`).join("");
+}
+function say(text, good) { const m = $("#m"); m.className = "msg " + (good ? "good" : "bad"); m.textContent = text; }
+// Подсказки: st = { n: 0 } хранит, сколько уже открыто, — так они не пропадают при перерисовке.
+function hints(list, st = { n: 0 }) {
+  const btn = $("#hint"), box = $("#hints");
+  const show = () => { box.innerHTML = list.slice(0, st.n).map(h => `<div class="hintbox">${h}</div>`).join(""); btn.style.display = st.n >= list.length ? "none" : ""; };
+  btn.onclick = () => { if (st.n < list.length) st.n++; show(); };
+  show();
+}
+
+const VIEWS = {
+
+  intro() {
+    card.innerHTML = `
+      <div class="big-emoji">🎅🥶</div>
+      <span class="time">⏱ минут 5–7</span>
+      <h1>Котельная Деда Мороза</h1>
+      <p>Доброе утро! Задание на 16 декабря. Ночью в резиденции Деда Мороза кто-то перекрутил все трубы в котельной. Батареи холодные, Дед Мороз сидит в трёх шубах!</p>
+      <p>Почини трубы и рассчитай время — получишь пароль дня.</p>
+      <button id="b">Начать</button>`;
+    $("#b").onclick = next;
+  },
+
+  pipes() {
+    // Биты: 1 — вверх, 2 — вправо, 4 — вниз, 8 — влево. Решение проверено перебором: оно единственное.
+    // Решение: [[6,10,14,12],[1,2,13,1],[6,10,11,12],[1,2,10,9]]
+    const t = [12, 5, 7, 3, 2, 1, 11, 4, 9, 5, 14, 6, 4, 8, 5, 6];
+    const W = 4, H = 4, BOILER = 4, RAD = [5, 7, 12, 13];
+    const rot = m => ((m << 1) | (m >> 3)) & 15;
+    const D = [[1, 0, -1, 4], [2, 1, 0, 8], [4, 0, 1, 1], [8, -1, 0, 2]];
+    let done = false;
+    const flow = () => {
+      const seen = new Set([BOILER]), st = [BOILER];
+      while (st.length) {
+        const i = st.pop(), x = i % W, y = (i / W) | 0;
+        for (const [b, dx, dy, ob] of D) {
+          const nx = x + dx, ny = y + dy, j = ny * W + nx;
+          if ((t[i] & b) && nx >= 0 && ny >= 0 && nx < W && ny < H && (t[j] & ob) && !seen.has(j)) { seen.add(j); st.push(j); }
+        }
+      }
+      return seen;
+    };
+    const leaks = () => {
+      for (let i = 0; i < 16; i++) {
+        const x = i % W, y = (i / W) | 0;
+        for (const [b, dx, dy, ob] of D) {
+          if (!(t[i] & b)) continue;
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H || !(t[ny * W + nx] & ob)) return true;
+        }
+      }
+      return false;
+    };
+    const svg = (m, wet) => {
+      const c = wet ? "#2f86d6" : "#9a8f86";
+      const seg = { 1: "M50 50V0", 2: "M50 50H100", 4: "M50 50V100", 8: "M50 50H0" };
+      const path = [1, 2, 4, 8].filter(b => m & b).map(b => seg[b]).join(" ");
+      return `<svg viewBox="0 0 100 100"><path d="${path}" stroke="${c}" stroke-width="22" stroke-linecap="butt" fill="none"/><circle cx="50" cy="50" r="13" fill="${c}"/></svg>`;
+    };
+    card.innerHTML = `
+      <span class="tag">Испытание 1 · Трубы</span>
+      <h2>Почини трубы</h2>
+      <p>Нажимай на клетку, чтобы <b>повернуть</b> трубу. Соедини котёл 🔥 со всеми четырьмя батареями ♨️. Вода не должна вытекать: каждый конец трубы должен упираться в соседнюю трубу.</p>
+      <p class="hint">Синие трубы уже получают воду из котла.</p>
+      <div class="pipes" id="g"></div>
+      <p class="msg" id="m"></p>
+      <div id="hints"></div>
+      <button class="ghost" id="hint">Нужна подсказка</button>`;
+    const draw = () => {
+      const wet = flow();
+      $("#g").innerHTML = t.map((m, i) => `<button data-i="${i}" aria-label="труба">${svg(m, wet.has(i))}<span class="ico">${i === BOILER ? "🔥" : RAD.includes(i) ? "♨️" : ""}</span></button>`).join("");
+      card.querySelectorAll("#g button").forEach(b => b.onclick = () => { if (done) return; const i = +b.dataset.i; t[i] = rot(t[i]); draw(); });
+      if (wet.size === 16 && !leaks()) { done = true; say("Ура! Вода дошла до всех батарей, ничего не течёт!", true); setTimeout(next, 2000); }
+    };
+    hints(["Начни с углов и краёв: труба не может смотреть за край котельной.", "Котёл и батареи — это тупички: у них только один выход. Поверни их туда, где есть соседняя труба.", "Котёл 🔥 смотрит вверх, в левый верхний угол."]);
+    draw();
+  },
+
+  clock() {
+    let set = 0; // минут от 12:00
+    const face = (min, id) => {
+      const h = (min / 60) % 12, m = min % 60;
+      const ha = h * 30, ma = m * 6;
+      const ticks = Array.from({ length: 12 }, (_, k) => { const a = k * 30 * Math.PI / 180; return `<line x1="${50 + 40 * Math.sin(a)}" y1="${50 - 40 * Math.cos(a)}" x2="${50 + 45 * Math.sin(a)}" y2="${50 - 45 * Math.cos(a)}" stroke="#333" stroke-width="2.5"/>`; }).join("");
+      const nums = Array.from({ length: 12 }, (_, k) => { const n = k || 12, a = k * 30 * Math.PI / 180; return `<text x="${50 + 33 * Math.sin(a)}" y="${50 - 33 * Math.cos(a) + 4}" font-size="10" text-anchor="middle" fill="#333" font-weight="700">${n}</text>`; }).join("");
+      return `<svg viewBox="0 0 100 100" ${id ? `id="${id}"` : ""}><circle cx="50" cy="50" r="48" fill="#fff" stroke="#d0602a" stroke-width="3"/>${ticks}${nums}
+        <line x1="50" y1="50" x2="50" y2="26" stroke="#222" stroke-width="5" stroke-linecap="round" transform="rotate(${ha} 50 50)"/>
+        <line x1="50" y1="50" x2="50" y2="12" stroke="#d0602a" stroke-width="3" stroke-linecap="round" transform="rotate(${ma} 50 50)"/>
+        <circle cx="50" cy="50" r="3.5" fill="#222"/></svg>`;
+    };
+    card.innerHTML = `
+      <span class="tag">Испытание 2 · Часы котельной</span>
+      <h2>Когда станет тепло?</h2>
+      <p>Котёл разожгли, когда часы показывали время слева. Батареям нужно <b>50 минут</b>, чтобы стать горячими.</p>
+      <p>Во сколько батареи станут горячими? <b>Поставь стрелки на правых часах.</b></p>
+      <div class="clocks">
+        <figure>${face(7 * 60 + 35)}котёл разожгли</figure>
+        <figure><span id="c2">${face(set)}</span>батареи горячие</figure>
+      </div>
+      <div class="set">
+        <button data-d="-60">−1 час</button><button data-d="60">+1 час</button>
+        <button data-d="-5">−5 мин</button><button data-d="5">+5 мин</button>
+      </div>
+      <button id="ok">Готово</button>
+      <p class="msg" id="m"></p>
+      <div id="hints"></div>
+      <button class="ghost" id="hint">Нужна подсказка</button>`;
+    card.querySelectorAll(".set button").forEach(b => b.onclick = () => { set = (set + +b.dataset.d + 720) % 720; $("#c2").innerHTML = face(set); $("#m").textContent = ""; });
+    $("#ok").onclick = () => {
+      const target = 8 * 60 + 25;
+      if (set === target) { say("Точно! 7:35 + 50 минут = 8:25. Батареи горячие!", true); setTimeout(next, 2200); }
+      else if (set === 8 * 60 + 35) say("Почти! Проверь минуты: 35 + 50 — это больше часа. Сколько минут останется после целого часа?");
+      else if (set % 60 === 25) say("Минуты верные! А часовая стрелка? Подумай, какой час будет после 7:35 + 50 минут.");
+      else say("Не то. Сначала разгляди левые часы: сколько там времени?");
+    };
+    hints(["На левых часах короткая стрелка между 7 и 8, длинная — на 7. Значит, сейчас 7 часов 35 минут.", "До 8:00 от 7:35 — 25 минут. А нужно 50. Сколько ещё добавить после восьми?"]);
+  },
+
+  done() {
+    card.className = "card final";
+    card.innerHTML = `
+      <div class="big-emoji">🔥♨️🎅</div>
+      <h1>В резиденции тепло!</h1>
+      <p>Трубы починены, батареи горячие, Дед Мороз пьёт чай и не мёрзнет. Он передаёт тебе пароль дня:</p>
+      <div class="password">${PASSWORD}</div>
+      <p><b>Скажи пароль маме или папе, пока собираешься в школу!</b></p>
+      <button class="ghost" id="again">Пройти заново</button>`;
+    $("#again").onclick = () => go(0);
+    confetti();
+  }
+};
+
+function render() {
+  progress();
+  if (STEPS[step] !== "done") card.className = "card";
+  document.onkeydown = null;
+  VIEWS[STEPS[step]]();
+}
+function confetti() {
+  const box = document.getElementById("confetti"), colors = ["#d0602a", "#f4b740", "#e8455a", "#2fbf71", "#ffffff"];
+  box.innerHTML = Array.from({ length: 80 }, () => {
+    const l = Math.random() * 100, d = 2.5 + Math.random() * 2.5, del = Math.random() * 1.5, c = colors[Math.floor(Math.random() * colors.length)];
+    return `<i style="left:${l}%;background:${c};animation-duration:${d}s;animation-delay:${del}s"></i>`;
+  }).join("");
+}
+(function snow() {
+  document.getElementById("snow").innerHTML = Array.from({ length: 20 }, () => {
+    const l = Math.random() * 100, d = 8 + Math.random() * 10, del = -Math.random() * 18, s = 10 + Math.random() * 12;
+    return `<i style="left:${l}%;font-size:${s}px;animation-duration:${d}s;animation-delay:${del}s">❄</i>`;
+  }).join("");
+})();
+render();
+</script>
+</body>
+</html>

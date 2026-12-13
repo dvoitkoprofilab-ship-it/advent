@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Золотой колокольчик</title>
+<style>
+  :root {
+    --bg: #2a1f4a; --bg2: #5a3f8a; --card: #f6fbff; --ink: #1f2a37; --muted: #5d6b7a;
+    --accent: #7a4fc0; --gold: #f4b740; --ok: #2f9e6b; --bad: #d9475a; --line: #d6e4ef;
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: radial-gradient(circle at 80% 0%, var(--bg2), var(--bg) 70%);
+    background-attachment: fixed; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px; line-height: 1.45; padding: 20px 16px 40px;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .snow i { position: absolute; top: -10px; color: #fff; opacity: .7; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; }
+  .progress { display: flex; gap: 6px; margin: 0 0 14px; }
+  .progress span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); }
+  .progress span.done { background: var(--gold); }
+  .card { background: var(--card); border-radius: 18px; padding: 22px 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .tag { display: inline-block; font-size: 14px; font-weight: 700; color: #fff; background: var(--accent); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; }
+  h2 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  .big-emoji { font-size: 54px; text-align: center; margin: 4px 0 8px; }
+  .time { display: inline-block; font-size: 14px; color: var(--muted); background: #eef3f8; border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+  button {
+    font: inherit; border: 0; border-radius: 12px; padding: 14px 16px; cursor: pointer;
+    background: var(--accent); color: #fff; font-weight: 700; width: 100%; touch-action: manipulation;
+  }
+  button:disabled { opacity: .45; }
+  button.light { background: #fff; color: var(--ink); border: 2px solid var(--line); font-weight: 600; }
+  button.ghost { background: transparent; color: var(--muted); font-weight: 500; padding: 8px; margin-top: 6px; }
+  .row { display: flex; gap: 8px; }
+  .msg { min-height: 1.4em; font-size: 16px; margin: 8px 0 0; }
+  .msg.bad { color: var(--bad); } .msg.good { color: var(--ok); font-weight: 700; }
+  .hint { font-size: 15px; color: var(--muted); }
+  .hintbox { background: #fff4d6; border: 2px dashed var(--gold); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; font-size: 16px; }
+  input[type=text] { font: inherit; width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); font-size: 22px; text-align: center; margin: 4px 0 10px; }
+  input[type=text]:focus { outline: none; border-color: var(--gold); }
+
+  .scale { position: relative; height: 150px; margin: 6px 0 4px; }
+  .beam { position: absolute; left: 50%; top: 30px; width: 280px; margin-left: -140px; height: 6px; background: #6b5a3a; border-radius: 3px; transition: transform .5s; transform-origin: 50% 50%; }
+  .post { position: absolute; left: 50%; top: 30px; width: 8px; margin-left: -4px; height: 110px; background: #6b5a3a; border-radius: 3px; }
+  .pan { position: absolute; top: 6px; width: 120px; min-height: 64px; border-bottom: 5px solid #b08a3e; border-radius: 0 0 40px 40px; display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-end; justify-content: center; padding: 2px; }
+  .pan.l { left: -10px; } .pan.r { right: -10px; }
+  .pan span { font-size: 13px; font-weight: 800; background: #ffe7a3; border: 2px solid #c79a2e; border-radius: 6px; width: 28px; height: 24px; display: flex; align-items: center; justify-content: center; }
+  .panlabel { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); margin: 0 4px 6px; }
+  .boxes { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin: 8px 0; }
+  .boxes button { padding: 8px 0 4px; font-size: 13px; background: #fff; color: var(--ink); border: 2px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 0; line-height: 1.1; }
+  .boxes button b { font-size: 20px; }
+  .boxes button.L { border-color: #3a7bd5; background: #e6efff; }
+  .boxes button.R { border-color: #e8455a; background: #ffe9ec; }
+  .boxes button small { font-size: 11px; color: var(--muted); min-height: 12px; }
+  .log { font-size: 15px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
+  .log div { margin: 2px 0; }
+  .open { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin: 6px 0 4px; }
+  .open button { padding: 10px 0; font-size: 17px; background: #fff4d6; color: var(--ink); border: 2px solid var(--gold); }
+  .mirror { font-size: 26px; font-weight: 800; line-height: 1.35; text-align: center; transform: scaleX(-1); background: linear-gradient(135deg, #eef6ff, #dfeaf7); border: 3px solid #b9c9dc; border-radius: 16px; padding: 18px 10px; margin: 6px 0 14px; color: #2b3f5c; }
+
+  .final h1 { text-align: center; color: var(--accent); }
+  .final p { text-align: center; }
+  .password { font-size: 28px; font-weight: 800; letter-spacing: .08em; text-align: center; color: var(--ink); background: #fff4d6; border: 2px dashed var(--gold); border-radius: 14px; padding: 14px; margin: 10px 0 14px; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: drop linear forwards; }
+  @keyframes drop { to { transform: translateY(115vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow, .confetti { display: none; } }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="card" id="card"></div>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+const PASSWORD = "ЗОЛОТОЙ ЗВОН";
+const STEPS = ["intro", "scale", "mirror", "done"];
+const KEY = "kolokolchik-14-12";
+let step = 0;
+try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 0 && v < STEPS.length) step = v; } catch (e) {}
+const card = document.getElementById("card");
+const $ = s => card.querySelector(s);
+function save() { try { localStorage.setItem(KEY, String(step)); } catch (e) {} }
+function go(n) { step = n; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+const next = () => go(step + 1);
+function progress() {
+  document.getElementById("progress").innerHTML = STEPS.slice(1).map((s, k) => `<span class="${step >= k + 1 ? "done" : ""}"></span>`).join("");
+}
+function say(text, good) { const m = $("#m"); m.className = "msg " + (good ? "good" : "bad"); m.textContent = text; }
+// Подсказки: st = { n: 0 } хранит, сколько уже открыто, — так они не пропадают при перерисовке.
+function hints(list, st = { n: 0 }) {
+  const btn = $("#hint"), box = $("#hints");
+  const show = () => { box.innerHTML = list.slice(0, st.n).map(h => `<div class="hintbox">${h}</div>`).join(""); btn.style.display = st.n >= list.length ? "none" : ""; };
+  btn.onclick = () => { if (st.n < list.length) st.n++; show(); };
+  show();
+}
+
+const VIEWS = {
+
+  intro() {
+    card.innerHTML = `
+      <div class="big-emoji">🔔🎁</div>
+      <span class="time">⏱ минут 5–7</span>
+      <h1>Золотой колокольчик</h1>
+      <p>Доброе утро! Задание на 14 декабря. Гномы упаковали 9 одинаковых коробок, и в одну случайно уронили <b>золотой колокольчик</b>. Без него подарки не поедут!</p>
+      <p>Два коротких испытания — и пароль дня твой. Как раз успеешь до школы.</p>
+      <button id="b">Начать</button>`;
+    $("#b").onclick = next;
+  },
+
+  scale() {
+    let place = Array(9).fill(0);          // 0 стол, 1 левая чаша, 2 правая чаша
+    let cand = [1, 2, 3, 4, 5, 6, 7, 8, 9]; // где колокольчик ещё может быть
+    let used = 0, log = [], over = false, tilt = 0, failed = false;
+    const MAX = 2;
+    const draw = () => {
+      const L = [], R = [];
+      place.forEach((p, i) => { if (p === 1) L.push(i + 1); if (p === 2) R.push(i + 1); });
+      card.innerHTML = `
+        <span class="tag">Испытание 1 · Весы</span>
+        <h2>Где колокольчик?</h2>
+        <p>Коробка с колокольчиком <b>чуть тяжелее</b> остальных. У гномов есть весы, но взвесить можно только <b>2 раза</b>. Узнай точно, какая коробка нужная, и открой её.</p>
+        <p class="hint">Нажимай на коробку: она переедет на левую чашу, потом на правую, потом обратно на стол.</p>
+        <div class="panlabel"><span>левая чаша</span><span>правая чаша</span></div>
+        <div class="scale">
+          <div class="post"></div>
+          <div class="beam" style="transform:rotate(${tilt * 8}deg)">
+            <div class="pan l" style="transform:rotate(${-tilt * 8}deg)">${L.map(n => `<span>${n}</span>`).join("")}</div>
+            <div class="pan r" style="transform:rotate(${-tilt * 8}deg)">${R.map(n => `<span>${n}</span>`).join("")}</div>
+          </div>
+        </div>
+        <div class="boxes">${place.map((p, i) => `<button data-i="${i}" class="${p === 1 ? "L" : p === 2 ? "R" : ""}" ${over ? "disabled" : ""}><b>🎁</b>${i + 1}<small>${p === 1 ? "лев" : p === 2 ? "прав" : ""}</small></button>`).join("")}</div>
+        <button id="w" ${used >= MAX || over ? "disabled" : ""}>⚖️ Взвесить (осталось: ${MAX - used})</button>
+        <div class="log" ${log.length ? "" : "hidden"}>${log.map(s => `<div>${s}</div>`).join("")}</div>
+        <p style="margin:12px 0 4px"><b>Знаешь ответ? Открой коробку:</b></p>
+        <div class="open">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}" ${over ? "disabled" : ""}>${n}</button>`).join("")}</div>
+        <p class="msg" id="m"></p>
+        <div id="hints"></div>
+        <button class="light" id="again" ${failed ? "" : "hidden"}>Попробовать снова</button>
+        <button class="ghost" id="hint">Нужна подсказка</button>`;
+      card.querySelectorAll(".boxes button").forEach(b => b.onclick = () => { const i = +b.dataset.i; place[i] = (place[i] + 1) % 3; tilt = 0; draw(); });
+      $("#w").onclick = () => {
+        if (!L.length && !R.length) { say("Сначала положи коробки на чаши."); return; }
+        if (L.length !== R.length) { say("Положи на чаши поровну коробок — иначе сравнивать нечестно."); return; }
+        // Колокольчик «прячется» хитро: весы показывают тот вариант, после которого остаётся больше подозреваемых.
+        const outs = [
+          { t: -1, c: cand.filter(n => L.includes(n)), s: "левая тяжелее" },
+          { t: 1, c: cand.filter(n => R.includes(n)), s: "правая тяжелее" },
+          { t: 0, c: cand.filter(n => !L.includes(n) && !R.includes(n)), s: "равновесие" }
+        ].filter(o => o.c.length);
+        const most = Math.max(...outs.map(o => o.c.length));
+        const pick = outs.filter(o => o.c.length === most);
+        const o = pick[Math.floor(Math.random() * pick.length)];
+        cand = o.c; used++; tilt = o.t;
+        log.push(`${used}) ${L.join(" ")} против ${R.join(" ")} → <b>${o.s}</b>`);
+        draw();
+        say(o.t === 0 ? "Весы в равновесии!" : (o.t < 0 ? "Левая чаша опустилась!" : "Правая чаша опустилась!"), true);
+      };
+      card.querySelectorAll(".open button").forEach(b => b.onclick = () => {
+        const n = +b.dataset.n;
+        if (cand.length === 1 && cand[0] === n) {
+          over = true; draw(); say(`Дзынь! Колокольчик в коробке ${n}! Ты вычислил это наверняка.`, true); setTimeout(next, 2200);
+        } else {
+          over = true; failed = true; draw();
+          if (cand.length === 1) say("Пусто! Посмотри внимательнее на взвешивания: они указывали на другую коробку. Попробуй ещё раз.");
+          else say(`Пусто! По взвешиваниям колокольчик мог быть в любой из коробок ${cand.join(", ")}. Значит, наверняка ты не знал. Попробуй взвешивать по-другому.`);
+        }
+      });
+      $("#again").onclick = () => { place = Array(9).fill(0); cand = [1, 2, 3, 4, 5, 6, 7, 8, 9]; used = 0; log = []; over = false; failed = false; tilt = 0; draw(); };
+      hints(HINTS, hs);
+    };
+    const hs = { n: 0 };
+    const HINTS = [
+      "Весы могут показать три разных ответа: левая тяжелее, правая тяжелее или равновесие. Используй все три!",
+      "Раздели 9 коробок на три кучки по 3. Две кучки положи на весы, третья останется на столе.",
+      "Когда найдёшь нужную тройку, сделай с ней то же самое: по одной коробке на каждую чашу, одна на столе."
+    ];
+    draw();
+  },
+
+  mirror() {
+    card.innerHTML = `
+      <span class="tag">Испытание 2 · Зеркальная записка</span>
+      <h2>Странная записка</h2>
+      <p>На дне коробки с колокольчиком лежала записка. Гном писал её, глядя в зеркало, и всё получилось наоборот. Прочитай и ответь!</p>
+      <div class="mirror">СКОЛЬКО БУДЕТ<br>СЕМЬ УМНОЖИТЬ<br>НА ВОСЕМЬ?</div>
+      <input type="text" id="a" inputmode="numeric" autocomplete="off" placeholder="ответ">
+      <button id="ok">Проверить</button>
+      <p class="msg" id="m"></p>
+      <div id="hints"></div>
+      <button class="ghost" id="hint">Не могу прочитать</button>`;
+    const inp = $("#a");
+    const check = () => {
+      const v = inp.value.replace(/\D/g, "");
+      if (v === "56") { say("Верно, 56! Ты умеешь читать зеркальные записки.", true); setTimeout(next, 1800); }
+      else if (!v) say("Впиши число.");
+      else say("Не то. Прочитай записку ещё раз — справа налево.");
+    };
+    $("#ok").onclick = check; inp.onkeydown = e => { if (e.key === "Enter") check(); };
+    hints(["Подойди с телефоном к зеркалу в ванной — там записка станет нормальной!", "Первое слово — «СКОЛЬКО». Читай каждую строчку справа налево."]);
+  },
+
+  done() {
+    card.className = "card final";
+    card.innerHTML = `
+      <div class="big-emoji">🔔✨</div>
+      <h1>Колокольчик нашёлся!</h1>
+      <p>Гномы снова слышат звон и успеют собрать подарки. Они передают тебе пароль дня:</p>
+      <div class="password">${PASSWORD}</div>
+      <p><b>Скажи пароль маме или папе, пока собираешься в школу!</b></p>
+      <button class="ghost" id="again">Пройти заново</button>`;
+    $("#again").onclick = () => go(0);
+    confetti();
+  }
+};
+
+function render() {
+  progress();
+  if (STEPS[step] !== "done") card.className = "card";
+  document.onkeydown = null;
+  VIEWS[STEPS[step]]();
+}
+function confetti() {
+  const box = document.getElementById("confetti"), colors = ["#7a4fc0", "#f4b740", "#e8455a", "#2fbf71", "#ffffff"];
+  box.innerHTML = Array.from({ length: 80 }, () => {
+    const l = Math.random() * 100, d = 2.5 + Math.random() * 2.5, del = Math.random() * 1.5, c = colors[Math.floor(Math.random() * colors.length)];
+    return `<i style="left:${l}%;background:${c};animation-duration:${d}s;animation-delay:${del}s"></i>`;
+  }).join("");
+}
+(function snow() {
+  document.getElementById("snow").innerHTML = Array.from({ length: 20 }, () => {
+    const l = Math.random() * 100, d = 8 + Math.random() * 10, del = -Math.random() * 18, s = 10 + Math.random() * 12;
+    return `<i style="left:${l}%;font-size:${s}px;animation-duration:${d}s;animation-delay:${del}s">❄</i>`;
+  }).join("");
+})();
+render();
+</script>
+</body>
+</html>

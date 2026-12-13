@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Эльф-хитрец</title>
+<style>
+  :root {
+    --bg: #123a2a; --bg2: #2a6a4a; --card: #f6fbff; --ink: #1f2a37; --muted: #5d6b7a;
+    --accent: #2a9a5a; --gold: #f4b740; --ok: #2f9e6b; --bad: #d9475a; --line: #d6e4ef;
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: radial-gradient(circle at 80% 0%, var(--bg2), var(--bg) 70%);
+    background-attachment: fixed; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px; line-height: 1.45; padding: 20px 16px 40px;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .snow i { position: absolute; top: -10px; color: #fff; opacity: .7; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; }
+  .progress { display: flex; gap: 6px; margin: 0 0 14px; }
+  .progress span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); }
+  .progress span.done { background: var(--gold); }
+  .card { background: var(--card); border-radius: 18px; padding: 22px 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .tag { display: inline-block; font-size: 14px; font-weight: 700; color: #fff; background: var(--accent); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; }
+  h2 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  .big-emoji { font-size: 54px; text-align: center; margin: 4px 0 8px; }
+  .time { display: inline-block; font-size: 14px; color: var(--muted); background: #eef3f8; border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+  button {
+    font: inherit; border: 0; border-radius: 12px; padding: 14px 16px; cursor: pointer;
+    background: var(--accent); color: #fff; font-weight: 700; width: 100%; touch-action: manipulation;
+  }
+  button:disabled { opacity: .45; }
+  button.light { background: #fff; color: var(--ink); border: 2px solid var(--line); font-weight: 600; }
+  button.ghost { background: transparent; color: var(--muted); font-weight: 500; padding: 8px; margin-top: 6px; }
+  .row { display: flex; gap: 8px; }
+  .msg { min-height: 1.4em; font-size: 16px; margin: 8px 0 0; }
+  .msg.bad { color: var(--bad); } .msg.good { color: var(--ok); font-weight: 700; }
+  .hint { font-size: 15px; color: var(--muted); }
+  .hintbox { background: #fff4d6; border: 2px dashed var(--gold); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; font-size: 16px; }
+  input[type=text] { font: inherit; width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); font-size: 22px; text-align: center; margin: 4px 0 10px; }
+  input[type=text]:focus { outline: none; border-color: var(--gold); }
+
+  .tries { display: flex; gap: 5px; justify-content: center; margin: 6px 0 10px; }
+  .tries i { width: 22px; height: 22px; border-radius: 50%; background: #2a9a5a; }
+  .tries i.gone { background: #d6e4ef; }
+  .glog { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; min-height: 10px; }
+  .glog span { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 15px; }
+  .pile { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0; min-height: 44px; }
+  .pile i { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #cfe0ef 70%); border: 2px solid #9fb6cc; transition: transform .3s, opacity .3s; }
+  .pile i.taken { opacity: .15; transform: scale(.6); }
+  .left { text-align: center; font-weight: 800; font-size: 20px; margin: 0 0 8px; }
+  .elfsay { background: #eaf7ef; border-radius: 12px; padding: 10px 12px; margin: 8px 0; font-size: 16px; min-height: 2.6em; }
+  .take { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+  .final h1 { text-align: center; color: var(--accent); }
+  .final p { text-align: center; }
+  .password { font-size: 28px; font-weight: 800; letter-spacing: .08em; text-align: center; color: var(--ink); background: #fff4d6; border: 2px dashed var(--gold); border-radius: 14px; padding: 14px; margin: 10px 0 14px; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: drop linear forwards; }
+  @keyframes drop { to { transform: translateY(115vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow, .confetti { display: none; } }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="card" id="card"></div>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+const PASSWORD = "СНЕЖНЫЙ ЧЕМПИОН";
+const STEPS = ["intro", "guess", "nim", "done"];
+const KEY = "elf-hitrec-15-12";
+let step = 0;
+try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 0 && v < STEPS.length) step = v; } catch (e) {}
+const card = document.getElementById("card");
+const $ = s => card.querySelector(s);
+function save() { try { localStorage.setItem(KEY, String(step)); } catch (e) {} }
+function go(n) { step = n; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+const next = () => go(step + 1);
+function progress() {
+  document.getElementById("progress").innerHTML = STEPS.slice(1).map((s, k) => `<span class="${step >= k + 1 ? "done" : ""}"></span>`).join("");
+}
+function say(text, good) { const m = $("#m"); m.className = "msg " + (good ? "good" : "bad"); m.textContent = text; }
+// Подсказки: st = { n: 0 } хранит, сколько уже открыто, — так они не пропадают при перерисовке.
+function hints(list, st = { n: 0 }) {
+  const btn = $("#hint"), box = $("#hints");
+  const show = () => { box.innerHTML = list.slice(0, st.n).map(h => `<div class="hintbox">${h}</div>`).join(""); btn.style.display = st.n >= list.length ? "none" : ""; };
+  btn.onclick = () => { if (st.n < list.length) st.n++; show(); };
+  show();
+}
+
+const VIEWS = {
+
+  intro() {
+    card.innerHTML = `
+      <div class="big-emoji">🧝‍♂️❄️</div>
+      <span class="time">⏱ минут 5–7</span>
+      <h1>Эльф-хитрец</h1>
+      <p>Доброе утро! Задание на 15 декабря. Эльф Шнурок спрятал пароль дня и отдаст его только тому, кто обыграет его в <b>двух играх</b>. Эльф хитрый, но ты хитрее!</p>
+      <button id="b">Начать</button>`;
+    $("#b").onclick = next;
+  },
+
+  guess() {
+    const MAX = 7;
+    let secret, left, log, over, won = false;
+    const reset = () => { secret = 1 + Math.floor(Math.random() * 100); left = MAX; log = []; over = false; };
+    reset();
+    const hs = { n: 0 };
+    const draw = () => {
+      card.innerHTML = `
+        <span class="tag">Игра 1 · Загаданное число</span>
+        <h2>Угадай число эльфа</h2>
+        <p>Эльф загадал число <b>от 1 до 100</b>. После каждой твоей попытки он скажет «больше» или «меньше». У тебя <b>${MAX} попыток</b>.</p>
+        <div class="tries">${Array.from({ length: MAX }, (_, k) => `<i class="${k < MAX - left ? "gone" : ""}"></i>`).join("")}</div>
+        <input type="text" id="g" inputmode="numeric" autocomplete="off" placeholder="твоё число" ${over ? "disabled" : ""}>
+        <button id="ok" ${over ? "hidden" : ""}>Проверить</button>
+        <button id="again" ${over && !won ? "" : "hidden"}>Сыграть ещё раз</button>
+        <div class="glog">${log.map(s => `<span>${s}</span>`).join("")}</div>
+        <p class="msg" id="m"></p>
+        <div id="hints"></div>
+        <button class="ghost" id="hint">Нужна подсказка</button>`;
+      const inp = $("#g");
+      const check = () => {
+        const v = parseInt(inp.value.replace(/\D/g, ""), 10);
+        if (!(v >= 1 && v <= 100)) { say("Впиши число от 1 до 100."); return; }
+        left--;
+        if (v === secret) { log.push(`${v} 🎯`); over = true; won = true; draw(); say(`Угадал! Это ${secret}. Эльф в шоке!`, true); setTimeout(next, 2000); return; }
+        log.push(`${v} ${v < secret ? "→ больше ⬆️" : "→ меньше ⬇️"}`);
+        if (left === 0) { over = true; draw(); say(`Попытки кончились. Эльф загадал ${secret}. Он загадает новое — попробуй ещё!`); return; }
+        draw(); say(v < secret ? "Эльф: «Моё число БОЛЬШЕ!»" : "Эльф: «Моё число МЕНЬШЕ!»", false);
+        $("#m").className = "msg"; $("#g").focus();
+      };
+      $("#ok").onclick = check; inp.onkeydown = e => { if (e.key === "Enter") check(); };
+      $("#again").onclick = () => { reset(); draw(); };
+      hints(["Не называй числа наугад. Каждой попыткой отрезай как можно больше вариантов.", "Начни с 50 — так ты сразу узнаешь, в какой половине число.", "Дальше каждый раз бери середину оставшегося промежутка: например, если «больше 50» — пробуй 75."], hs);
+    };
+    draw();
+  },
+
+  nim() {
+    const START = 13;
+    let pile, turn, over, lost = 0;
+    const hs = { n: 0 };
+    const reset = () => { pile = START; turn = "me"; over = false; };
+    reset();
+    const draw = (elfText) => {
+      card.innerHTML = `
+        <span class="tag">Игра 2 · Последний снежок</span>
+        <h2>Кто возьмёт последний?</h2>
+        <p>На столе ${START} снежков. Ходите по очереди: можно взять <b>1, 2 или 3</b> снежка. Кто заберёт <b>последний снежок — победил</b>. Ты ходишь первым.</p>
+        <div class="pile">${Array.from({ length: START }, (_, k) => `<i class="${k >= pile ? "taken" : ""}"></i>`).join("")}</div>
+        <p class="left">Осталось: ${pile}</p>
+        <div class="elfsay">🧝‍♂️ ${elfText || "Ну, давай, твой ход!"}</div>
+        <div class="take" ${over ? "hidden" : ""}>${[1, 2, 3].map(k => `<button data-k="${k}" ${turn !== "me" || k > pile ? "disabled" : ""}>Взять ${k}</button>`).join("")}</div>
+        <button id="again" ${over && lost ? "" : "hidden"}>Сыграть ещё раз</button>
+        <p class="msg" id="m"></p>
+        <div id="hints"></div>
+        <button class="ghost" id="hint">Нужна подсказка</button>`;
+      card.querySelectorAll(".take button").forEach(b => b.onclick = () => move(+b.dataset.k));
+      $("#again").onclick = () => { reset(); draw(); };
+      hints(["Подумай с конца: если перед ходом эльфа на столе ровно 4 снежка, сможет ли он выиграть?", "Оставляй эльфу 4 снежка… а ещё раньше — 8. Видишь закономерность?", "Своим ходом всегда оставляй эльфу 12, 8, 4 снежка. Сначала возьми 1!"], hs);
+    };
+    const move = k => {
+      pile -= k;
+      if (pile === 0) { over = true; lost = 0; draw("Эх! Последний снежок твой. Сдаюсь!"); say("Победа! Ты забрал последний снежок.", true); setTimeout(next, 2200); return; }
+      turn = "elf"; draw("Хм, дай подумать…");
+      setTimeout(() => {
+        let t = pile % 4; if (t === 0) t = 1 + Math.floor(Math.random() * Math.min(3, pile));
+        pile -= t; turn = "me";
+        if (pile === 0) { over = true; lost++; draw(`Беру ${t}. Последний снежок мой! Хи-хи!`); say("Эльф выиграл этот раз. Но у тебя есть секретный способ победить — подумай, сколько снежков оставлять эльфу."); return; }
+        draw(`Беру ${t} ${t === 1 ? "снежок" : "снежка"}. Твой ход!`);
+      }, 900);
+    };
+    draw();
+  },
+
+  done() {
+    card.className = "card final";
+    card.innerHTML = `
+      <div class="big-emoji">🧝‍♂️🤝⛄</div>
+      <h1>Ты перехитрил эльфа!</h1>
+      <p>Эльф Шнурок признаёт поражение и честно отдаёт тебе пароль дня:</p>
+      <div class="password">${PASSWORD}</div>
+      <p><b>Скажи пароль маме или папе, пока собираешься в школу!</b></p>
+      <button class="ghost" id="again">Пройти заново</button>`;
+    $("#again").onclick = () => go(0);
+    confetti();
+  }
+};
+
+function render() {
+  progress();
+  if (STEPS[step] !== "done") card.className = "card";
+  document.onkeydown = null;
+  VIEWS[STEPS[step]]();
+}
+function confetti() {
+  const box = document.getElementById("confetti"), colors = ["#2a9a5a", "#f4b740", "#e8455a", "#2fbf71", "#ffffff"];
+  box.innerHTML = Array.from({ length: 80 }, () => {
+    const l = Math.random() * 100, d = 2.5 + Math.random() * 2.5, del = Math.random() * 1.5, c = colors[Math.floor(Math.random() * colors.length)];
+    return `<i style="left:${l}%;background:${c};animation-duration:${d}s;animation-delay:${del}s"></i>`;
+  }).join("");
+}
+(function snow() {
+  document.getElementById("snow").innerHTML = Array.from({ length: 20 }, () => {
+    const l = Math.random() * 100, d = 8 + Math.random() * 10, del = -Math.random() * 18, s = 10 + Math.random() * 12;
+    return `<i style="left:${l}%;font-size:${s}px;animation-duration:${d}s;animation-delay:${del}s">❄</i>`;
+  }).join("");
+})();
+render();
+</script>
+</body>
+</html>
