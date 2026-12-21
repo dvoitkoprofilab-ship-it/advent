@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Утро на полярной станции</title>
+<style>
+  :root {
+    --bg: #103c4c; --bg2: #28848a; --card: #f6fbff; --ink: #1f2a37; --muted: #5d6b7a;
+    --accent: #16666b; --gold: #f4b740; --ok: #2f9e6b; --bad: #d9475a; --line: #d6e4ef;
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: radial-gradient(circle at 80% 0%, var(--bg2), var(--bg) 70%);
+    background-attachment: fixed; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px; line-height: 1.45; padding: 20px 16px 40px;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .snow i { position: absolute; top: -10px; color: #fff; opacity: .7; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; }
+  .progress { display: flex; gap: 6px; margin: 0 0 14px; }
+  .progress span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); }
+  .progress span.done { background: var(--gold); }
+  .card { background: var(--card); border-radius: 18px; padding: 22px 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .tag { display: inline-block; font-size: 14px; font-weight: 700; color: #fff; background: var(--accent); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; }
+  h2 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  .big-emoji { font-size: 54px; text-align: center; margin: 4px 0 8px; }
+  .time { display: inline-block; font-size: 14px; color: var(--muted); background: #eef3f8; border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+  button {
+    font: inherit; border: 0; border-radius: 12px; padding: 14px 16px; cursor: pointer;
+    background: var(--accent); color: #fff; font-weight: 700; width: 100%; touch-action: manipulation;
+  }
+  button:disabled { opacity: .45; }
+  button.light { background: #fff; color: var(--ink); border: 2px solid var(--line); font-weight: 600; }
+  button.ghost { background: transparent; color: var(--muted); font-weight: 500; padding: 8px; margin-top: 6px; }
+  .row { display: flex; gap: 8px; }
+  .msg { min-height: 1.4em; font-size: 16px; margin: 8px 0 0; }
+  .msg.bad { color: var(--bad); } .msg.good { color: var(--ok); font-weight: 700; }
+  .hint { font-size: 15px; color: var(--muted); }
+  .hintbox { background: #fff4d6; border: 2px dashed var(--gold); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; font-size: 16px; }
+  input[type=text] { font: inherit; width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); font-size: 22px; text-align: center; margin: 4px 0 10px; }
+  input[type=text]:focus { outline: none; border-color: var(--gold); }
+
+  .pair, .moves { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:10px 0 }
+  .panel { padding:10px 6px; border-radius:12px; text-align:center; background:#deeeee }
+  .panel strong { display:block; font-size:15px }
+  .cargo { font-size:22px; min-height:34px }
+  .moves button { padding:10px 3px; font-size:16px; min-height:46px }
+  .level { width:52px; height:56px; margin:6px auto; border:3px solid #377984;
+    border-top:0; border-radius:0 0 12px 12px; background:linear-gradient(to top,#64c7d7 var(--fill),white var(--fill)) }
+
+  .final h1 { text-align: center; color: var(--accent); }
+  .final p { text-align: center; }
+  .password { font-size: 28px; font-weight: 800; letter-spacing: .08em; text-align: center; color: var(--ink); background: #fff4d6; border: 2px dashed var(--gold); border-radius: 14px; padding: 14px; margin: 10px 0 14px; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: drop linear forwards; }
+  @keyframes drop { to { transform: translateY(115vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow, .confetti { display: none; } }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="card" id="card"></div>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+const PASSWORD = "ПОЛЯРНЫЙ ЧАЙ";
+const STEPS = ["intro", "river", "water", "done"];
+const KEY = "polar-station-21-12";
+let step = 0;
+try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 0 && v < STEPS.length) step = v; } catch (e) {}
+const card = document.getElementById("card");
+const $ = s => card.querySelector(s);
+function save() { try { localStorage.setItem(KEY, String(step)); } catch (e) {} }
+function go(n) { step = n; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+const next = () => go(step + 1);
+function progress() {
+  document.getElementById("progress").innerHTML = STEPS.slice(1).map((s, k) => `<span class="${step >= k + 1 ? "done" : ""}"></span>`).join("");
+}
+function say(text, good) { const m = $("#m"); m.className = "msg " + (good ? "good" : "bad"); m.textContent = text; }
+// Подсказки: st = { n: 0 } хранит, сколько уже открыто, — так они не пропадают при перерисовке.
+function hints(list, st = { n: 0 }) {
+  const btn = $("#hint"), box = $("#hints");
+  const show = () => { box.innerHTML = list.slice(0, st.n).map(h => `<div class="hintbox">${h}</div>`).join(""); btn.style.display = st.n >= list.length ? "none" : ""; };
+  btn.onclick = () => { if (st.n < list.length) st.n++; show(); };
+  show();
+}
+
+let cleanup = null;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function stationTask(number, title, rules, tipList) {
+  card.innerHTML = `<span class="tag">Испытание ${number} из 2</span><h2>${title}</h2><p>${rules}</p>
+    <div class="pair" id="board" aria-live="polite"></div><div class="moves" id="moves"></div>
+    <p class="msg" id="m" role="status"></p><button id="forward" hidden>Дальше</button>
+    <button class="ghost" id="hint">Подсказка</button><div id="hints"></div>`;
+  hints(tipList);
+  $("#forward").onclick = next;
+}
+function moveButton(label, disabled, action) {
+  const button = document.createElement("button");
+  button.textContent = label;
+  button.className = "light";
+  button.disabled = disabled;
+  button.onclick = action;
+  $("#moves").append(button);
+}
+function solved(message) {
+  say(message, true);
+  $("#moves").hidden = true;
+  $("#hint").hidden = true;
+  $("#hints").hidden = true;
+  $("#forward").hidden = false;
+}
+
+const VIEWS = {
+
+  intro() {
+    card.innerHTML = `<div class="big-emoji">🛶❄️</div><span class="time">21 декабря · 5–7 минут</span>
+      <h1>Утро на полярной станции</h1><p>«Приём! Это полярная станция. Мост занесло снегом. На том берегу ждут пёс, заяц и завтрак зайца. Выручишь?»</p>
+      <p>Лодка у причала. Доставь всех на станцию, а потом поставим чайник.</p><button id="start">К лодке</button>`;
+    $("#start").onclick = next;
+  },
+  river() {
+    stationTask(1, 'Переправа к станции', 'Ты за вёслами. В лодке есть место ещё для одного пассажира или морковки. Без тебя пёс погонится за зайцем, а заяц съест морковку. Можно плыть и без груза.',
+      ['Кого надо увезти первым, чтобы двое на берегу спокойно тебя дождались?', 'Иногда пассажира надо забрать со станции обратно.', 'Со старта бери по очереди: зайца, пса, морковку, зайца. После пса привези зайца обратно. В двух других обратных рейсах плыви без груза.']);
+    let shore = 0;
+    const positions = [0, 0, 0];
+    const cargo = ['🐕 Пёс', '🐇 Заяц', '🥕 Морковка'];
+    function cross(index) {
+      const after = positions.slice();
+      if (index >= 0) after[index] = 1 - shore;
+      if (after[1] === shore && (after[0] === shore || after[2] === shore)) {
+        say(after[0] === shore ? 'Стоп! На берегу пёс останется с зайцем. Кого возьмёшь?' : 'Стоп! Заяц останется с морковкой. Попробуй другой рейс.', false);
+        return;
+      }
+      shore = 1 - shore;
+      if (index >= 0) positions[index] = shore;
+      $("#m").textContent = '';
+      draw();
+      if (positions.every(side => side === 1)) solved('Все на станции, морковка цела!');
+    }
+    function draw() {
+      $("#board").innerHTML = ['Причал', 'Станция'].map((name, side) => {
+        const items = cargo.filter((_, i) => positions[i] === side).map(item => item.split(' ')[0]).join(' ');
+        return `<div class="panel"><strong>${name}</strong><div class="cargo">${items || '—'}</div>${side === shore ? '🛶 Ты здесь' : ''}</div>`;
+      }).join('');
+      $("#moves").replaceChildren();
+      cargo.forEach((name, i) => moveButton(name, positions[i] !== shore, () => cross(i)));
+      moveButton('Без груза', false, () => cross(-1));
+    }
+    draw();
+  },
+  water() {
+    stationTask(2, 'Чай для полярников', 'Чайнику нужно ровно 4 кружки воды. У бака два пустых кувшина — на 5 кружек и на 3. Делений нет. Набирай до краёв, выливай всё или переливай, пока один кувшин не опустеет или другой не наполнится.',
+      ['Если налить 5 кружек и отлить из них 3, сколько останется?', 'Освободи маленький кувшин и перелей в него остаток. Сколько места теперь свободно?', 'В маленьком 2 кружки. Набери полный большой и долей из него маленький до краёв.']);
+    const cap = [5, 3], amounts = [0, 0];
+    function draw() {
+      $("#board").innerHTML = cap.map((c, i) => `<div class="panel"><strong>${i ? 'Маленький' : 'Большой'}</strong>
+        <div class="level" style="--fill:${100 * amounts[i] / c}%"></div>${amounts[i]} из ${c}</div>`).join('');
+      $("#moves").replaceChildren();
+      for (const verb of ['Наполнить', 'Вылить', 'Перелить']) {
+        cap.forEach((c, i) => {
+          const j = 1 - i;
+          const transfer = Math.min(amounts[i], cap[j] - amounts[j]);
+          const fill = verb === 'Наполнить', empty = verb === 'Вылить';
+          const disabled = fill ? amounts[i] === c : empty ? amounts[i] === 0 : transfer === 0;
+          const size = i ? 'малый' : 'большой';
+          moveButton(fill ? 'Наполнить ' + size : empty ? 'Опустошить ' + size : c + ' → ' + cap[j], disabled, () => {
+            if (fill) amounts[i] = c;
+            else if (empty) amounts[i] = 0;
+            else { amounts[i] -= transfer; amounts[j] += transfer; }
+            draw();
+            if (amounts[0] === 4) solved('Ровно четыре кружки! Ставим чайник.');
+          });
+        });
+      }
+    }
+    draw();
+  },
+
+  done() {
+    card.className = "card final";
+    card.innerHTML = `
+      <div class="big-emoji">🐕🐇☕</div>
+      <h1>На станции пахнет чаем!</h1>
+      <p>Пёс греет лапы у печки, заяц наконец-то грызёт свою морковку. А тебе полярники оставили кружку чая и пароль дня.</p>
+      <div class="password">${PASSWORD}</div>
+      <p><b>Скажи пароль маме или папе, пока собираешься в школу!</b></p>
+      <button class="ghost" id="again">Пройти заново</button>`;
+    $("#again").onclick = () => go(0);
+    confetti();
+  }
+};
+
+function render() {
+  if (cleanup) { cleanup(); cleanup = null; }
+  progress();
+  if (STEPS[step] !== "done") card.className = "card";
+  document.onkeydown = null;
+  VIEWS[STEPS[step]]();
+}
+function confetti() {
+  const box = document.getElementById("confetti"), colors = ["#16666b", "#f4b740", "#e8455a", "#2fbf71", "#ffffff"];
+  box.innerHTML = Array.from({ length: 80 }, () => {
+    const l = Math.random() * 100, d = 2.5 + Math.random() * 2.5, del = Math.random() * 1.5, c = colors[Math.floor(Math.random() * colors.length)];
+    return `<i style="left:${l}%;background:${c};animation-duration:${d}s;animation-delay:${del}s"></i>`;
+  }).join("");
+}
+(function snow() {
+  document.getElementById("snow").innerHTML = Array.from({ length: 20 }, () => {
+    const l = Math.random() * 100, d = 8 + Math.random() * 10, del = -Math.random() * 18, s = 10 + Math.random() * 12;
+    return `<i style="left:${l}%;font-size:${s}px;animation-duration:${d}s;animation-delay:${del}s">❄</i>`;
+  }).join("");
+})();
+render();
+</script>
+</body>
+</html>
