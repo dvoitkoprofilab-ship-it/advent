@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Волшебный фонарик</title>
+<style>
+  :root {
+    --bg: #14213d; --bg2: #3d5a80; --card: #f6fbff; --ink: #1f2a37; --muted: #5d6b7a;
+    --accent: #2f5d8a; --gold: #f4b740; --ok: #2f9e6b; --bad: #d9475a; --line: #d6e4ef;
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: radial-gradient(circle at 80% 0%, var(--bg2), var(--bg) 70%);
+    background-attachment: fixed; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px; line-height: 1.45; padding: 20px 16px 40px;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .snow i { position: absolute; top: -10px; color: #fff; opacity: .7; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; }
+  .progress { display: flex; gap: 6px; margin: 0 0 14px; }
+  .progress span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); }
+  .progress span.done { background: var(--gold); }
+  .card { background: var(--card); border-radius: 18px; padding: 22px 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .tag { display: inline-block; font-size: 14px; font-weight: 700; color: #fff; background: var(--accent); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; }
+  h2 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  .big-emoji { font-size: 54px; text-align: center; margin: 4px 0 8px; }
+  .time { display: inline-block; font-size: 14px; color: var(--muted); background: #eef3f8; border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+  button {
+    font: inherit; border: 0; border-radius: 12px; padding: 14px 16px; cursor: pointer;
+    background: var(--accent); color: #fff; font-weight: 700; width: 100%; touch-action: manipulation;
+  }
+  button:disabled { opacity: .45; }
+  button.light { background: #fff; color: var(--ink); border: 2px solid var(--line); font-weight: 600; }
+  button.ghost { background: transparent; color: var(--muted); font-weight: 500; padding: 8px; margin-top: 6px; }
+  .row { display: flex; gap: 8px; }
+  .msg { min-height: 1.4em; font-size: 16px; margin: 8px 0 0; }
+  .msg.bad { color: var(--bad); } .msg.good { color: var(--ok); font-weight: 700; }
+  .hint { font-size: 15px; color: var(--muted); }
+  .hintbox { background: #fff4d6; border: 2px dashed var(--gold); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; font-size: 16px; }
+  input[type=text] { font: inherit; width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); font-size: 22px; text-align: center; margin: 4px 0 10px; }
+  input[type=text]:focus { outline: none; border-color: var(--gold); }
+
+  .board { background:#0f1a30; border-radius:14px; padding:6px; margin:8px 0; }
+  .board svg { width:100%; height:auto; display:block; touch-action:manipulation; }
+  .eq { display:flex; justify-content:center; align-items:center; gap:8px; margin:14px 0 6px; padding:14px 4px; background:#1b2742; border-radius:14px; }
+  .dg { position:relative; width:54px; height:96px; }
+  .op { position:relative; width:44px; height:96px; }
+  .sg { position:absolute; padding:7px; border:0; border-radius:6px; background-clip:content-box; background-color:transparent;
+        box-shadow:none; width:auto; cursor:pointer; }
+  .sg.h { width:50px; height:22px; } .sg.v { width:22px; height:50px; }
+  .sg.empty { background-color:rgba(255,255,255,.07); outline:1px dashed rgba(255,255,255,.18); outline-offset:-7px; }
+  .sg.on { background-color:#f4b740; }
+  .sg.on.h { background-image:linear-gradient(to right,#f4b740 80%,#ff5a3c 80%); }
+  .sg.on.v { background-image:linear-gradient(to bottom,#ff5a3c 20%,#f4b740 20%); }
+  .sg.pick { background-color:#fff; background-image:none; box-shadow:0 0 14px #fff; }
+  .eqsign { color:#9fb0cc; font-size:46px; font-weight:800; width:36px; text-align:center; }
+  .round { text-align:center; font-weight:700; margin:2px 0 4px; }
+  .days { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:8px 0; }
+  .days button { padding:12px 2px; font-size:16px; }
+  .week { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin:8px 0; font-size:14px; text-align:center; }
+  .week span { background:#eef3f8; border-radius:6px; padding:5px 0; line-height:1.25; }
+  .week span.today { background:#2f5d8a; color:#fff; font-weight:700; }
+  .q { background:#fff4d6; border-radius:12px; padding:10px 12px; font-size:18px; margin:8px 0; }
+  .gwrap { position:relative; width:248px; height:248px; margin:10px auto; }
+  .letters, .mask { position:absolute; inset:0; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(4,1fr); }
+  .letters span { display:grid; place-items:center; font-size:30px; font-weight:800; color:#1f2a37; background:#fffaf0; border:1px solid #e5d8bd; }
+  .mask { transition:transform .6s ease; }
+  .mask i { background:#2b3a55; border:1px solid #22304a; position:relative; }
+  .mask i.hole { background:transparent; border:3px solid #f4b740; border-radius:4px; }
+  .mask i.mark::after { content:"★"; position:absolute; top:3px; left:6px; color:#f4b740; font-style:normal; font-size:22px; }
+  input[type=text].long { font-size:19px; }
+
+  .final h1 { text-align: center; color: var(--accent); }
+  .final p { text-align: center; }
+  .password { font-size: 28px; font-weight: 800; letter-spacing: .08em; text-align: center; color: var(--ink); background: #fff4d6; border: 2px dashed var(--gold); border-radius: 14px; padding: 14px; margin: 10px 0 14px; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: drop linear forwards; }
+  @keyframes drop { to { transform: translateY(115vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow, .confetti { display: none; } }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="card" id="card"></div>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+const PASSWORD = "ВОЛШЕБНЫЙ ФОНАРИК";
+const STEPS = ["intro", "beam", "sticks", "calendar", "grille", "done"];
+const KEY = "magic-lamp-23-12";
+let step = 0;
+try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 0 && v < STEPS.length) step = v; } catch (e) {}
+const card = document.getElementById("card");
+const $ = s => card.querySelector(s);
+function save() { try { localStorage.setItem(KEY, String(step)); } catch (e) {} }
+function go(n) { step = n; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+const next = () => go(step + 1);
+function progress() {
+  document.getElementById("progress").innerHTML = STEPS.slice(1).map((s, k) => `<span class="${step >= k + 1 ? "done" : ""}"></span>`).join("");
+}
+function say(text, good) { const m = $("#m"); m.className = "msg " + (good ? "good" : "bad"); m.textContent = text; }
+// Подсказки: st = { n: 0 } хранит, сколько уже открыто, — так они не пропадают при перерисовке.
+function hints(list, st = { n: 0 }) {
+  const btn = $("#hint"), box = $("#hints");
+  const show = () => { box.innerHTML = list.slice(0, st.n).map(h => `<div class="hintbox">${h}</div>`).join(""); btn.style.display = st.n >= list.length ? "none" : ""; };
+  btn.onclick = () => { if (st.n < list.length) st.n++; show(); };
+  show();
+}
+
+let cleanup = null;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function task(number, title, body, tipList) {
+  card.innerHTML = `<span class="tag">Испытание ${number} из ${STEPS.length - 2}</span><h2>${title}</h2>${body}
+    <p class="msg" id="m" role="status"></p><button id="forward" hidden>Дальше</button>
+    <button class="ghost" id="hint">Подсказка</button><div id="hints"></div>`;
+  hints(tipList);
+  $("#forward").onclick = next;
+}
+function solved(message) {
+  say(message, true);
+  card.querySelectorAll(".lock").forEach(el => el.hidden = true);
+  $("#hint").hidden = true;
+  $("#hints").hidden = true;
+  $("#forward").hidden = false;
+}
+const norm = s => s.toUpperCase().replace(/Ё/g, 'Е').replace(/Й/g, 'И').replace(/[^А-Я]/g, '');
+
+const VIEWS = {
+
+  intro() {
+    card.innerHTML = `<div class="big-emoji">🔦✉️</div><span class="time">23 декабря · 10–12 минут</span>
+      <h1>Волшебный фонарик</h1>
+      <p>Дед Мороз прислал тебе прямо в телефон волшебный фонарик и странное письмо: буквы в нём перепутаны.</p>
+      <p>Чтобы его прочитать, нужна решётка-шифр. Но сначала проверь фонарик, почини бенгальские огни и сверь календарь.</p>
+      <button id="start">Включить фонарик</button>`;
+    $("#start").onclick = next;
+  },
+  beam() {
+    task(1, 'Зажги звезду', `<p>Фонарик светит слева. Луч отражается от зеркал. Нажми на зеркало — оно повернётся другой стороной. Подарки 🎁 луч не пропускают. Поверни зеркала так, чтобы луч попал в звезду ⭐.</p>
+      <div class="board"><svg id="bsvg" viewBox="-34 -4 338 308" role="img" aria-label="Поле 5 на 5 с шестью зеркалами"></svg></div>`,
+      ['Иди за лучом от фонарика: где он упрётся в зеркало, подумай, куда его нужно отправить дальше.',
+       'Луч идёт по кругу, как улитка: вниз, вправо по нижнему ряду, вверх по правому краю, влево по верхнему ряду и снова вниз.',
+       'Зеркала в левом верхнем и правом нижнем углу — «/», остальные четыре — «\\».']);
+    const N = 5, S = 60, ROW = 2;
+    const MAP = ['M...M', '..#..', '.M...', 'M.*#.', '.M..M'];
+    const mirrors = [];
+    MAP.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === 'M') mirrors.push({ r, c, s: '/' }); }));
+    const D = { R: [0, 1], L: [0, -1], U: [-1, 0], D: [1, 0] };
+    const SL = { R: 'U', U: 'R', L: 'D', D: 'L' }, BS = { R: 'D', D: 'R', L: 'U', U: 'L' };
+    let done = false;
+    function trace() {
+      let r = ROW, c = -1, d = 'R';
+      const pts = [[-20, ROW * S + S / 2]];
+      for (let k = 0; k < 100; k++) {
+        r += D[d][0]; c += D[d][1];
+        if (r < 0 || r >= N || c < 0 || c >= N) { pts.push([Math.min(Math.max(c * S + S / 2, -4), 304), Math.min(Math.max(r * S + S / 2, -4), 304)]); return { pts, hit: false }; }
+        const ch = MAP[r][c];
+        if (ch === '#') { pts.push([c * S + S / 2 - D[d][1] * 22, r * S + S / 2 - D[d][0] * 22]); return { pts, hit: false }; }
+        pts.push([c * S + S / 2, r * S + S / 2]);
+        if (ch === '*') return { pts, hit: true };
+        if (ch === 'M') { const m = mirrors.find(m => m.r === r && m.c === c); d = (m.s === '/' ? SL : BS)[d]; }
+      }
+      return { pts, hit: false };
+    }
+    function draw() {
+      const t = trace();
+      let h = `<rect x="0" y="0" width="300" height="300" fill="#1b2742" rx="6"/>`;
+      for (let i = 1; i < N; i++) h += `<line x1="${i * S}" y1="0" x2="${i * S}" y2="300" stroke="#2c3b5c"/><line x1="0" y1="${i * S}" x2="300" y2="${i * S}" stroke="#2c3b5c"/>`;
+      MAP.forEach((row, r) => [...row].forEach((ch, c) => {
+        const x = c * S + S / 2, y = r * S + S / 2;
+        if (ch === '#') h += `<text x="${x}" y="${y + 12}" text-anchor="middle" font-size="34">🎁</text>`;
+        if (ch === '*') h += `<circle cx="${x}" cy="${y}" r="26" fill="${t.hit ? '#ffe680' : 'transparent'}" opacity=".5"/><text x="${x}" y="${y + 12}" text-anchor="middle" font-size="34" opacity="${t.hit ? 1 : .45}">⭐</text>`;
+      }));
+      h += `<polyline points="${t.pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#ffe680" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`;
+      mirrors.forEach((m, i) => {
+        const x = m.c * S + S / 2, y = m.r * S + S / 2, k = 22;
+        const [x1, y1, x2, y2] = m.s === '/' ? [x - k, y + k, x + k, y - k] : [x - k, y - k, x + k, y + k];
+        h += `<g data-i="${i}" style="cursor:pointer"><rect x="${m.c * S + 2}" y="${m.r * S + 2}" width="${S - 4}" height="${S - 4}" rx="8" fill="#2c3b5c"/>
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#cfe3ff" stroke-width="7" stroke-linecap="round"/></g>`;
+      });
+      h += `<text x="-18" y="${ROW * S + S / 2 + 9}" text-anchor="middle" font-size="26">🔦</text>`;
+      $("#bsvg").innerHTML = h;
+      $("#bsvg").querySelectorAll('g[data-i]').forEach(g => g.onclick = () => {
+        if (done) return;
+        const m = mirrors[+g.dataset.i]; m.s = m.s === '/' ? '\\' : '/'; draw();
+      });
+      if (t.hit && !done) { done = true; solved('Звезда загорелась! Фонарик работает.'); }
+    }
+    draw();
+  },
+  sticks() {
+    task(2, 'Бенгальские огни', `<p>Эльфы выложили примеры из бенгальских огней и ошиблись. В каждом примере <b>переложи ровно один огонёк</b>, чтобы равенство стало верным. Знак «=» трогать нельзя.</p>
+      <p class="hint">Нажми на огонёк — он загорится белым. Потом нажми на пустое место (пунктир), куда его положить.</p>
+      <div class="round" id="round"></div><div class="eq" id="eq"></div>
+      <div class="lock row"><button class="light" id="reset" style="flex:1">↺ Сначала</button><button id="check" style="flex:1">Проверить</button></div>`,
+      ['Огонёк можно взять из цифры или из знака «+» и положить в другую цифру. Или переложить внутри одной цифры.',
+       'В первом примере возьми палочку у плюса — минус тоже знак. Во втором примере всё меняется внутри одной цифры.',
+       'Первый: из «+» взять вертикальный огонёк и превратить 5 в 9 — выйдет 9 − 7 = 2. Второй: в тройке переложить нижнюю правую палочку налево вниз — выйдет 2 + 2 = 4.']);
+    const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+    const POS = { a: [9, 0, 'h'], b: [46, 8, 'v'], c: [46, 52, 'v'], d: [9, 88, 'h'], e: [0, 52, 'v'], f: [0, 8, 'v'], g: [9, 44, 'h'] };
+    const OPP = { h: [4, 44, 'h'], v: [18, 30, 'v'] };
+    const ROUNDS = [[5, '+', 7, 2], [2, '+', 3, 4]];
+    let round = 0, start, cur, pick = null;
+    function load() {
+      const [x, op, y, z] = ROUNDS[round];
+      start = [new Set(SEG[x]), new Set(op === '+' ? 'hv' : 'h'), new Set(SEG[y]), new Set(SEG[z])];
+      cur = start.map(s => new Set(s)); pick = null; draw();
+    }
+    function value() {
+      const dig = i => { const k = Object.keys(SEG).find(k => SEG[k].length === cur[i].size && [...SEG[k]].every(ch => cur[i].has(ch))); return k === undefined ? null : +k; };
+      const a = dig(0), b = dig(2), c = dig(3);
+      const op = cur[1].has('h') && cur[1].has('v') && cur[1].size === 2 ? '+' : cur[1].has('h') && cur[1].size === 1 ? '-' : null;
+      if (a === null || b === null || c === null || !op) return false;
+      return (op === '+' ? a + b : a - b) === c;
+    }
+    function draw() {
+      $("#round").textContent = `Пример ${round + 1} из 2`;
+      const box = (i, cls) => {
+        const pos = i === 1 ? OPP : POS;
+        return `<div class="${cls}">` + Object.entries(pos).map(([s, [l, t, o]]) => {
+          const on = cur[i].has(s), p = pick && pick[0] === i && pick[1] === s;
+          return `<button class="sg ${o} ${on ? 'on' : 'empty'} ${p ? 'pick' : ''}" style="left:${l - 7}px;top:${t - 7}px" data-i="${i}" data-s="${s}" aria-label="${on ? 'огонёк' : 'пустое место'}"></button>`;
+        }).join('') + `</div>`;
+      };
+      $("#eq").innerHTML = box(0, 'dg') + box(1, 'op') + box(2, 'dg') + `<div class="eqsign">=</div>` + box(3, 'dg');
+      $("#eq").querySelectorAll('.sg').forEach(b => b.onclick = () => tap(+b.dataset.i, b.dataset.s));
+    }
+    function tap(i, s) {
+      $("#m").textContent = '';
+      if (cur[i].has(s)) { pick = pick && pick[0] === i && pick[1] === s ? null : [i, s]; draw(); return; }
+      if (!pick) { say('Сначала возьми огонёк — нажми на горящую палочку.', false); return; }
+      cur[pick[0]].delete(pick[1]); cur[i].add(s); pick = null; draw();
+    }
+    $("#reset").onclick = () => { $("#m").textContent = ''; load(); };
+    $("#check").onclick = () => {
+      let removed = 0, added = 0;
+      cur.forEach((s, i) => { start[i].forEach(x => { if (!s.has(x)) removed++; }); s.forEach(x => { if (!start[i].has(x)) added++; }); });
+      if (removed === 0) { say('Ты ещё ничего не переложил.', false); return; }
+      if (!value()) { say('Пока равенство неверное. Нажми «Сначала» и попробуй другой огонёк.', false); return; }
+      if (removed > 1) { say('Верно, но переложено больше одного огонька. Можно только один!', false); return; }
+      if (round === 0) { round = 1; load(); say('Верно: 9 − 7 = 2! Теперь второй пример.', true); return; }
+      $("#eq").querySelectorAll('.sg').forEach(b => b.disabled = true);
+      solved('Верно: 2 + 2 = 4! Бенгальские огни горят.');
+    };
+    load();
+  },
+  calendar() {
+    task(3, 'Новогодний календарь', `<p>Дед Мороз спрашивает в письме: «Ты знаешь, в какой день недели наступит Новый год?»</p>
+      <div class="week"><span>Пн<br>21</span><span>Вт<br>22</span><span class="today">Ср<br>23</span><span>Чт<br>24</span><span>Пт<br>25</span><span>Сб<br>26</span><span>Вс<br>27</span></div>
+      <p class="hint">Сегодня среда, 23 декабря. В декабре 31 день. Календарь в телефоне не подглядывай!</p>
+      <div class="q" id="q"></div>
+      <div class="lock days" id="days"></div>`,
+      ['Через 7 дней снова будет среда. Какое число будет в следующую среду?',
+       'Следующая среда — 30 декабря. Значит, 31 декабря — четверг. А 1 января — следующий день.',
+       '1 января — пятница. 7 января — тоже через 7 дней после 31 декабря, значит, четверг.']);
+    const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    const QS = [['В какой день недели будет <b>1 января</b>?', 4], ['А <b>7 января</b>, в Рождество?', 3]];
+    let qi = 0;
+    function draw() {
+      $("#q").innerHTML = QS[qi][0];
+      $("#days").innerHTML = DAYS.map((d, i) => `<button class="light" data-i="${i}">${d}</button>`).join('');
+      $("#days").querySelectorAll('button').forEach(b => b.onclick = () => {
+        if (+b.dataset.i !== QS[qi][1]) { say('Не тот день. Посчитай по неделям: 23, 30…', false); return; }
+        if (qi === 0) { qi = 1; draw(); say('Верно, 1 января — пятница!', true); return; }
+        solved('Верно, 7 января — четверг. Дед Мороз доволен!');
+      });
+    }
+    draw();
+  },
+  grille() {
+    task(4, 'Письмо Деда Мороза', `<p>Вот и письмо. Сверху лежит решётка с четырьмя окошками. Звёздочка ★ — её верхний левый угол в начале.</p>
+      <p>Читай буквы в окошках <b>по строкам: слева направо, сверху вниз</b>. Потом поверни решётку по часовой стрелке и читай дальше. Всего 4 положения.</p>
+      <div class="gwrap"><div class="letters" id="let"></div><div class="mask" id="mask"></div></div>
+      <div class="lock"><button class="light" id="turn">↻ Повернуть решётку (положение 1 из 4)</button>
+      <input type="text" id="ans" class="long" autocomplete="off" autocapitalize="characters" placeholder="Что написано в письме?"><button id="check">Проверить</button></div>`,
+      ['В первом положении в окошках видны буквы В, О, Л, Ш. Записывай их на бумажку или запоминай.',
+       'Получится 16 букв — два слова. Первое слово — 9 букв, второе — 7.',
+       'В письме написано: ВОЛШЕБНЫЙ ФОНАРИК.']);
+    const GRID = ['ЙВЕА', 'ОФРБ', 'ИНЛО', 'ЫКНШ'];
+    const HOLES = [1, 4, 10, 15];
+    let k = 0;
+    $("#let").innerHTML = GRID.join('').split('').map(ch => `<span>${ch}</span>`).join('');
+    $("#mask").innerHTML = Array.from({ length: 16 }, (_, i) => `<i class="${HOLES.includes(i) ? 'hole' : ''} ${i === 0 ? 'mark' : ''}"></i>`).join('');
+    $("#turn").onclick = () => {
+      k++;
+      $("#mask").style.transform = `rotate(${k * 90}deg)`;
+      $("#turn").textContent = `↻ Повернуть решётку (положение ${k % 4 + 1} из 4)`;
+    };
+    $("#check").onclick = () => {
+      const a = norm($("#ans").value);
+      if (a !== norm('ВОЛШЕБНЫЙ ФОНАРИК')) { say('Пока не то. Читай окошки по строкам в каждом из 4 положений.', false); return; }
+      solved('Да! Письмо прочитано.');
+    };
+  },
+
+  done() {
+    card.className = "card final";
+    card.innerHTML = `
+      <div class="big-emoji">🔦⭐✉️</div>
+      <h1>Письмо прочитано!</h1>
+      <p>Звезда горит, бенгальские огни починены, а Дед Мороз знает, что ты его ждёшь. Слова из письма — это и есть пароль дня:</p>
+      <div class="password">${PASSWORD}</div>
+      <p><b>Скажи пароль маме или папе, пока собираешься в школу!</b></p>
+      <button class="ghost" id="again">Пройти заново</button>`;
+    $("#again").onclick = () => go(0);
+    confetti();
+  }
+};
+
+function render() {
+  if (cleanup) { cleanup(); cleanup = null; }
+  progress();
+  if (STEPS[step] !== "done") card.className = "card";
+  document.onkeydown = null;
+  VIEWS[STEPS[step]]();
+}
+function confetti() {
+  const box = document.getElementById("confetti"), colors = ["#2f5d8a", "#f4b740", "#e8455a", "#2fbf71", "#ffffff"];
+  box.innerHTML = Array.from({ length: 80 }, () => {
+    const l = Math.random() * 100, d = 2.5 + Math.random() * 2.5, del = Math.random() * 1.5, c = colors[Math.floor(Math.random() * colors.length)];
+    return `<i style="left:${l}%;background:${c};animation-duration:${d}s;animation-delay:${del}s"></i>`;
+  }).join("");
+}
+(function snow() {
+  document.getElementById("snow").innerHTML = Array.from({ length: 20 }, () => {
+    const l = Math.random() * 100, d = 8 + Math.random() * 10, del = -Math.random() * 18, s = 10 + Math.random() * 12;
+    return `<i style="left:${l}%;font-size:${s}px;animation-duration:${d}s;animation-delay:${del}s">❄</i>`;
+  }).join("");
+})();
+render();
+</script>
+</body>
+</html>
