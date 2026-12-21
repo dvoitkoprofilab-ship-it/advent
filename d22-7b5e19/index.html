@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Солнце возвращается</title>
+<style>
+  :root {
+    --bg: #1b2452; --bg2: #c96a2b; --card: #f6fbff; --ink: #1f2a37; --muted: #5d6b7a;
+    --accent: #b5541a; --gold: #f4b740; --ok: #2f9e6b; --bad: #d9475a; --line: #d6e4ef;
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: radial-gradient(circle at 80% 0%, var(--bg2), var(--bg) 70%);
+    background-attachment: fixed; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px; line-height: 1.45; padding: 20px 16px 40px;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .snow i { position: absolute; top: -10px; color: #fff; opacity: .7; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; }
+  .progress { display: flex; gap: 6px; margin: 0 0 14px; }
+  .progress span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); }
+  .progress span.done { background: var(--gold); }
+  .card { background: var(--card); border-radius: 18px; padding: 22px 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .tag { display: inline-block; font-size: 14px; font-weight: 700; color: #fff; background: var(--accent); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; }
+  h2 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  .big-emoji { font-size: 54px; text-align: center; margin: 4px 0 8px; }
+  .time { display: inline-block; font-size: 14px; color: var(--muted); background: #eef3f8; border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+  button {
+    font: inherit; border: 0; border-radius: 12px; padding: 14px 16px; cursor: pointer;
+    background: var(--accent); color: #fff; font-weight: 700; width: 100%; touch-action: manipulation;
+  }
+  button:disabled { opacity: .45; }
+  button.light { background: #fff; color: var(--ink); border: 2px solid var(--line); font-weight: 600; }
+  button.ghost { background: transparent; color: var(--muted); font-weight: 500; padding: 8px; margin-top: 6px; }
+  .row { display: flex; gap: 8px; }
+  .msg { min-height: 1.4em; font-size: 16px; margin: 8px 0 0; }
+  .msg.bad { color: var(--bad); } .msg.good { color: var(--ok); font-weight: 700; }
+  .hint { font-size: 15px; color: var(--muted); }
+  .hintbox { background: #fff4d6; border: 2px dashed var(--gold); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; font-size: 16px; }
+  input[type=text] { font: inherit; width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); font-size: 22px; text-align: center; margin: 4px 0 10px; }
+  input[type=text]:focus { outline: none; border-color: var(--gold); }
+
+  .grid5 { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin:8px auto; max-width:250px; background:#dfe8f2; padding:6px; border-radius:14px; }
+  .grid5 div { aspect-ratio:1; border-radius:8px; background:#fff; display:grid; place-items:center; font-size:24px; position:relative; }
+  .grid5 div.trail { background:#ffe7c7; }
+  .bot { display:inline-grid; place-items:center; transition:transform .25s; }
+  .bot b { position:absolute; top:-2px; left:50%; margin-left:-7px; font-size:13px; color:#b5541a; line-height:1; }
+  .prog { display:flex; gap:3px; min-height:40px; margin:6px 0 8px; padding:6px; border:2px dashed #d6e4ef; border-radius:12px; }
+  .prog span { flex:1; min-width:0; height:30px; border-radius:6px; background:#eef3f8; display:grid; place-items:center; font-size:15px; font-weight:700; }
+  .prog span.f { background:#b5541a; color:#fff; } .prog span.now { outline:3px solid #f4b740; }
+  .cmds { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .cmds button { padding:12px 4px; font-size:16px; }
+  .gearbox { background:#1f2a4a; border-radius:14px; padding:6px; margin:8px 0; }
+  .gearbox svg { width:100%; height:auto; display:block; }
+  .pick { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:8px 0; }
+  .pick button[aria-pressed=true] { background:#b5541a; color:#fff; border-color:#b5541a; }
+  .stepper { display:flex; align-items:center; justify-content:center; gap:14px; margin:8px 0 10px; }
+  .stepper button { width:52px; padding:10px 0; font-size:22px; }
+  .stepper output { font-size:30px; font-weight:800; min-width:40px; text-align:center; }
+  .lamps { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:10px 0; }
+  .lamps button { padding:8px 0 6px; background:#2a335c; color:#9aa6c7; border-radius:14px; font-size:15px; }
+  .lamps button .l { display:block; font-size:30px; filter:grayscale(1) brightness(.5); }
+  .lamps button[aria-pressed=true] { background:#ffe39a; color:#5a3b00; box-shadow:0 0 18px #ffd34d; }
+  .lamps button[aria-pressed=true] .l { filter:none; }
+  .example { background:#eef3f8; border-radius:12px; padding:8px 10px; font-size:16px; margin:0 0 8px; }
+  .target { text-align:center; font-size:20px; margin:6px 0; }
+  .target b { font-size:30px; color:#b5541a; }
+  .fw { display:grid; grid-template-columns:repeat(6,1fr); gap:4px; margin:10px 0; }
+  .fw button { padding:0; aspect-ratio:1; font-size:21px; background:#fff; color:#1f2a37; border:2px solid #d6e4ef; border-radius:9px; }
+  .fw button.sel { border-color:#b5541a; background:#ffe7c7; }
+  .fw button.found { color:#fff; border-color:transparent; }
+  .fw button:disabled { opacity:1; }
+  .fw button.found:disabled { opacity:.3; }
+  .fw button.left { background:#ffe39a; border-color:#f4b740; color:#5a3b00; font-weight:800; }
+  .wlist { display:flex; flex-wrap:wrap; gap:6px; font-size:16px; margin:4px 0; }
+  .wlist span { background:#eef3f8; border-radius:999px; padding:3px 10px; }
+  .wlist span.got { text-decoration:line-through; color:#2f9e6b; background:#e3f5ec; }
+
+  .final h1 { text-align: center; color: var(--accent); }
+  .final p { text-align: center; }
+  .password { font-size: 28px; font-weight: 800; letter-spacing: .08em; text-align: center; color: var(--ink); background: #fff4d6; border: 2px dashed var(--gold); border-radius: 14px; padding: 14px; margin: 10px 0 14px; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: drop linear forwards; }
+  @keyframes drop { to { transform: translateY(115vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow, .confetti { display: none; } }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="card" id="card"></div>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+const PASSWORD = "СОЛНЦЕ ВЕРНУЛОСЬ";
+const STEPS = ["intro", "robot", "gears", "lamps", "words", "done"];
+const KEY = "sun-returns-22-12";
+let step = 0;
+try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 0 && v < STEPS.length) step = v; } catch (e) {}
+const card = document.getElementById("card");
+const $ = s => card.querySelector(s);
+function save() { try { localStorage.setItem(KEY, String(step)); } catch (e) {} }
+function go(n) { step = n; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+const next = () => go(step + 1);
+function progress() {
+  document.getElementById("progress").innerHTML = STEPS.slice(1).map((s, k) => `<span class="${step >= k + 1 ? "done" : ""}"></span>`).join("");
+}
+function say(text, good) { const m = $("#m"); m.className = "msg " + (good ? "good" : "bad"); m.textContent = text; }
+// Подсказки: st = { n: 0 } хранит, сколько уже открыто, — так они не пропадают при перерисовке.
+function hints(list, st = { n: 0 }) {
+  const btn = $("#hint"), box = $("#hints");
+  const show = () => { box.innerHTML = list.slice(0, st.n).map(h => `<div class="hintbox">${h}</div>`).join(""); btn.style.display = st.n >= list.length ? "none" : ""; };
+  btn.onclick = () => { if (st.n < list.length) st.n++; show(); };
+  show();
+}
+
+let cleanup = null;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function task(number, title, body, tipList) {
+  card.innerHTML = `<span class="tag">Испытание ${number} из ${STEPS.length - 2}</span><h2>${title}</h2>${body}
+    <p class="msg" id="m" role="status"></p><button id="forward" hidden>Дальше</button>
+    <button class="ghost" id="hint">Подсказка</button><div id="hints"></div>`;
+  hints(tipList);
+  $("#forward").onclick = next;
+}
+function solved(message) {
+  say(message, true);
+  card.querySelectorAll(".lock").forEach(el => el.hidden = true);
+  $("#hint").hidden = true;
+  $("#hints").hidden = true;
+  $("#forward").hidden = false;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function gearPath(n, r) {
+  const p = 2 * Math.PI / n, pts = [];
+  for (let k = 0; k < n; k++) {
+    const a = k * p;
+    [[-0.32, r - 4.5], [-0.16, r + 4.5], [0.16, r + 4.5], [0.32, r - 4.5]].forEach(([f, rr]) => {
+      pts.push((rr * Math.cos(a + f * p)).toFixed(1) + "," + (rr * Math.sin(a + f * p)).toFixed(1));
+    });
+  }
+  return "M" + pts.join("L") + "Z";
+}
+
+const VIEWS = {
+
+  intro() {
+    card.innerHTML = `<div class="big-emoji">🌅🤖</div><span class="time">22 декабря · 10–12 минут</span>
+      <h1>Солнце возвращается</h1>
+      <p>Этой ночью была самая длинная ночь в году. С сегодняшнего дня день начинает расти — солнце возвращается!</p>
+      <p>Только солнечную обсерваторию замело снегом. Помоги роботу Снежику добраться до неё, открыть купол, подать сигнал и найти главное слово.</p>
+      <button id="start">Включить Снежика</button>`;
+    $("#start").onclick = next;
+  },
+  robot() {
+    task(1, 'Программа для робота', `<p>Снежик понимает три команды: <b>⬆ вперёд</b> на одну клетку, <b>↰ налево</b> и <b>↱ направо</b> — повернуться на месте. Лево и право — как у робота, а не как у тебя! Стрелка ▲ над Снежиком показывает, куда он смотрит.</p>
+      <p>Через ёлки и снеговиков не проехать. Заряда хватит ровно на <b>12 команд</b> — доведи Снежика до обсерватории 🔭.</p>
+      <div class="grid5" id="field"></div>
+      <div class="prog" id="prog" aria-label="Программа"></div>
+      <div class="lock"><div class="cmds"><button class="light" id="cF">⬆ Вперёд</button><button class="light" id="cL">↰ Налево</button><button class="light" id="cR">↱ Направо</button></div>
+      <div class="row" style="margin-top:6px"><button class="light" id="undo" style="flex:1">⌫ Стереть</button><button id="run" style="flex:1">▶ Пуск</button></div></div>`,
+      ['Сначала посмотри, куда смотрит Снежик: вверх. «Направо» повернёт его лицом к правому краю поля.',
+       'Снизу дорога закрыта. Снежик едет вверх на 2 клетки, а дальше путь петляет вправо: то направо, то налево.',
+       'Вся программа: ⬆ ⬆ ↱ ⬆ ↰ ⬆ ↱ ⬆ ⬆ ⬆ ↰ ⬆']);
+    const MAP = ['.🌲..O', '⛄....', '..🌲.⛄', '.⛄🌲..', 'S..🌲.'];
+    const D = [[-1, 0], [0, 1], [1, 0], [0, -1]], LIMIT = 12;
+    const ICON = { F: '⬆', L: '↰', R: '↱' };
+    let prog = [], busy = false, bot = { r: 4, c: 0, d: 0 }, trail = new Set();
+    const blocked = (r, c) => r < 0 || r > 4 || c < 0 || c > 4 || ['🌲', '⛄'].includes([...MAP[r]][c]);
+    function draw(now = -1) {
+      $("#field").innerHTML = MAP.map((row, r) => [...row].map((ch, c) => {
+        let inner = ch === 'O' ? '🔭' : (ch === '.' || ch === 'S') ? '' : ch;
+        if (bot.r === r && bot.c === c) inner = `<span class="bot" style="transform:rotate(${bot.d * 90}deg)"><b>▲</b>🤖</span>`;
+        return `<div class="${trail.has(r * 5 + c) ? 'trail' : ''}">${inner}</div>`;
+      }).join('')).join('');
+      $("#prog").innerHTML = Array.from({ length: LIMIT }, (_, i) => `<span class="${prog[i] ? 'f' : ''} ${i === now ? 'now' : ''}">${prog[i] ? ICON[prog[i]] : ''}</span>`).join('');
+    }
+    function add(cmd) { if (busy) return; if (prog.length >= LIMIT) { say('Заряда хватит только на 12 команд.', false); return; } prog.push(cmd); $("#m").textContent = ''; draw(); }
+    $("#cF").onclick = () => add('F'); $("#cL").onclick = () => add('L'); $("#cR").onclick = () => add('R');
+    $("#undo").onclick = () => { if (!busy) { prog.pop(); $("#m").textContent = ''; draw(); } };
+    $("#run").onclick = async () => {
+      if (busy || !prog.length) return;
+      busy = true; bot = { r: 4, c: 0, d: 0 }; trail = new Set([20]); $("#m").textContent = '';
+      for (let i = 0; i < prog.length; i++) {
+        const cmd = prog[i];
+        if (cmd === 'L') bot.d = (bot.d + 3) % 4;
+        else if (cmd === 'R') bot.d = (bot.d + 1) % 4;
+        else {
+          const nr = bot.r + D[bot.d][0], nc = bot.c + D[bot.d][1];
+          if (blocked(nr, nc)) {
+            draw(i); say(`Бум! На команде №${i + 1} Снежик упёрся ${nr < 0 || nr > 4 || nc < 0 || nc > 4 ? 'в край поля' : 'в препятствие'}. Исправь программу и попробуй ещё.`, false);
+            await sleep(900); bot = { r: 4, c: 0, d: 0 }; trail = new Set(); draw(); busy = false; return;
+          }
+          bot.r = nr; bot.c = nc; trail.add(nr * 5 + nc);
+        }
+        draw(i); await sleep(420);
+        if (bot.r === 0 && bot.c === 4) { solved('Снежик у обсерватории! Дорожка расчищена.'); busy = false; return; }
+      }
+      say('Программа закончилась, а до обсерватории 🔭 Снежик не доехал. Попробуй ещё.', false);
+      await sleep(900); bot = { r: 4, c: 0, d: 0 }; trail = new Set(); draw(); busy = false;
+    };
+    draw();
+    cleanup = () => { busy = true; };
+  },
+  gears() {
+    task(2, 'Купол обсерватории', `<p>Купол открывает механизм из четырёх шестерёнок. Ты крутишь ручку большой шестерёнки (24 зубца) — ровно <b>1 оборот по часовой стрелке</b>. На последней, самой маленькой (8 зубцов), нарисовано солнце.</p>
+      <div class="gearbox"><svg id="gsvg" viewBox="0 0 310 180" role="img" aria-label="Четыре шестерёнки по цепочке: 24 зубца с ручкой, 12, 16 и 8 зубцов с солнцем"></svg></div>
+      <div class="lock"><p><b>Сколько оборотов сделает солнце и в какую сторону?</b></p>
+      <div class="stepper"><button class="light" id="minus" aria-label="Меньше">−</button><output id="turns">1</output><button class="light" id="plus" aria-label="Больше">+</button></div>
+      <div class="pick"><button class="light" id="cw" aria-pressed="false">↻ по часовой</button><button class="light" id="ccw" aria-pressed="false">↺ против часовой</button></div>
+      <button id="check">Проверить</button></div>`,
+      ['Соседние шестерёнки всегда крутятся в разные стороны. Проследи по цепочке: первая по часовой, вторая…',
+       'Зубцы сцепляются по одному. Если большая (24) прошла 24 зубца, то и каждая следующая прошла 24 зубца.',
+       'Шестерёнка с 8 зубцами за 24 зубца делает 24 : 8 = 3 оборота. Четыре шестерёнки: по, против, по, против часовой.']);
+    const G = [{ n: 24, x: 72, y: 98 }, { n: 12 }, { n: 16 }, { n: 8 }];
+    const ANG = [-20, 38, -32];
+    G.forEach(g => g.r = g.n * 2.5);
+    for (let i = 1; i < 4; i++) {
+      const a = ANG[i - 1] * Math.PI / 180, d = G[i - 1].r + G[i].r;
+      G[i].x = G[i - 1].x + d * Math.cos(a); G[i].y = G[i - 1].y + d * Math.sin(a);
+    }
+    G[0].ph = 0;
+    for (let i = 1; i < 4; i++) {
+      const th = Math.atan2(G[i].y - G[i - 1].y, G[i].x - G[i - 1].x), p0 = 2 * Math.PI / G[i - 1].n, p1 = 2 * Math.PI / G[i].n;
+      let s = ((th - G[i - 1].ph) / p0) % 1; if (s < 0) s += 1;
+      G[i].ph = th + Math.PI - p1 * (0.5 - s);
+    }
+    const colors = ['#8fb3d9', '#a9c7a0', '#d9b48f', '#ffd34d'];
+    $("#gsvg").innerHTML = G.map((g, i) => `<g transform="translate(${g.x.toFixed(1)},${g.y.toFixed(1)})">
+        <g id="g${i}"><path d="${gearPath(g.n, g.r)}" fill="${colors[i]}" stroke="#1f2a4a" stroke-width="1.5"/>
+        ${i === 3 ? '' : `<circle r="${Math.max(6, g.r * 0.18)}" fill="#1f2a4a"/>`}${i === 0 ? '<circle cx="0" cy="-38" r="7" fill="#b5541a" stroke="#fff" stroke-width="2"/>' : ''}
+        ${i === 3 ? '<text y="7" text-anchor="middle" font-size="20">☀️</text>' : ''}</g>
+        <text y="${i === 3 ? -30 : Math.max(20, Math.round(g.r * 0.42))}" text-anchor="middle" font-size="15" font-weight="800" fill="${i === 3 ? '#ffd34d' : '#1f2a4a'}">${g.n}</text></g>`).join('')
+      + `<text x="${G[0].x}" y="${G[0].y + 76}" text-anchor="middle" font-size="12" fill="#cfd8ea">ручка ↻</text>`;
+    function pose(t) { // t — доля оборота большой шестерёнки
+      let rot = 360 * t;
+      G.forEach((g, i) => {
+        if (i > 0) rot = -rot * G[i - 1].n / g.n;
+        $("#g" + i).setAttribute("transform", `rotate(${(g.ph * 180 / Math.PI + rot).toFixed(2)})`);
+      });
+    }
+    pose(0);
+    let turns = 1, dir = null, anim = 0;
+    const show = () => { $("#turns").textContent = turns; $("#cw").setAttribute('aria-pressed', dir === 'cw'); $("#ccw").setAttribute('aria-pressed', dir === 'ccw'); };
+    $("#minus").onclick = () => { turns = Math.max(1, turns - 1); show(); };
+    $("#plus").onclick = () => { turns = Math.min(9, turns + 1); show(); };
+    $("#cw").onclick = () => { dir = 'cw'; show(); };
+    $("#ccw").onclick = () => { dir = 'ccw'; show(); };
+    $("#check").onclick = () => {
+      if (!dir) { say('Выбери ещё и направление.', false); return; }
+      if (turns !== 3 || dir !== 'ccw') { say('Купол не шелохнулся. Проследи цепочку ещё раз.', false); return; }
+      solved('Солнце сделало 3 оборота против часовой — купол открыт!');
+      const t0 = performance.now();
+      const step = now => { const t = Math.min(1, (now - t0) / 4000); pose(t); if (t < 1) anim = requestAnimationFrame(step); };
+      anim = requestAnimationFrame(step);
+    };
+    cleanup = () => cancelAnimationFrame(anim);
+  },
+  lamps() {
+    task(3, 'Сигнальный маяк', `<p>Обсерватория передаёт числа огнями. У каждой лампы своё число. Число сигнала — сумма горящих ламп.</p>
+      <div class="example">Пример: 🟡 ⚫ ⚫ 🟡 ⚫ — горят 16 и 2, значит сигнал <b>18</b>.</div>
+      <div class="target" id="target"></div>
+      <div class="lamps" id="lamps"></div>
+      <div class="lock"><button id="check">Передать сигнал</button></div>`,
+      ['Начни с самой большой лампы: помещается ли 16 в нужное число? Если да — зажги и посмотри, сколько осталось.',
+       '22 = 16 + 6, а 6 = 4 + 2. Для 12: 16 слишком много, значит 8 + 4.',
+       '22: зажечь 16, 4 и 2. 12: зажечь 8 и 4.']);
+    const W = [16, 8, 4, 2, 1], GOALS = [[22, 'сегодняшнее число'], [12, 'номер месяца — декабрь']];
+    let round = 0, on = [0, 0, 0, 0, 0];
+    function draw() {
+      $("#target").innerHTML = `Сигнал ${round + 1} из 2: <b>${GOALS[round][0]}</b><br><span class="hint">${GOALS[round][1]}</span>`;
+      $("#lamps").innerHTML = W.map((w, i) => `<button aria-pressed="${!!on[i]}" data-i="${i}" aria-label="Лампа ${w}"><span class="l">💡</span>${w}</button>`).join('');
+      $("#lamps").querySelectorAll('button').forEach(b => b.onclick = () => { on[+b.dataset.i] ^= 1; $("#m").textContent = ''; draw(); });
+    }
+    $("#check").onclick = () => {
+      const sum = W.reduce((s, w, i) => s + w * on[i], 0);
+      if (sum !== GOALS[round][0]) { say(`Огни сложились в ${sum}, а нужно ${GOALS[round][0]}.`, false); return; }
+      if (round === 0) { round = 1; on = [0, 0, 0, 0, 0]; draw(); say('Принято: 22! Теперь второй сигнал.', true); return; }
+      $("#lamps").querySelectorAll('button').forEach(b => b.disabled = true);
+      solved('Сигнал 22.12 ушёл в небо. Солнце ответило!');
+    };
+    draw();
+  },
+  words() {
+    task(4, 'Главное слово', `<p>На табло обсерватории перемешались буквы. Найди 7 зимних слов: они идут <b>слева направо</b> или <b>сверху вниз</b>. Нажми первую букву слова, потом последнюю.</p>
+      <div class="wlist" id="wl"></div>
+      <div class="fw" id="fw"></div>
+      <div id="final" hidden><p>Прочитай оставшиеся жёлтые буквы по порядку: по строкам, слева направо, сверху вниз. Какое слово получилось?</p>
+      <input type="text" id="ans" autocomplete="off" autocapitalize="characters" placeholder="Слово"><button id="check">Проверить</button></div>`,
+      ['Ищи сначала длинные слова — МОРОЗ и САНКИ. Нажимать можно и с последней буквы.',
+       'Четыре слова стоят столбиками сверху вниз, начиная с самой верхней строки. ШАРФ и МОРОЗ лежат в нижних строках.',
+       'ЛЫЖИ — 1-й столбик сверху, ИНЕЙ — 3-й, СНЕГ — 4-й, САНКИ — 6-й, ШУБА — 5-й столбик со 2-й строки. ШАРФ — 5-я строка, МОРОЗ — 6-я строка.']);
+    const GRID = ['ЛСИСОС', 'ЫЛННША', 'ЖНЕЕУН', 'ИЦЙГБК', 'ШАРФАИ', 'ЕМОРОЗ'];
+    const WORDS = ['МОРОЗ', 'САНКИ', 'СНЕГ', 'ЛЫЖИ', 'ШАРФ', 'ИНЕЙ', 'ШУБА'];
+    const COLORS = ['#3a7bd5', '#2f9e6b', '#8e5bd1', '#d9475a', '#c27c0e', '#1f8a99', '#b5541a'];
+    const found = new Map(); // слово -> клетки
+    let sel = null;
+    const at = i => GRID[Math.floor(i / 6)][i % 6];
+    function cellsBetween(a, b) {
+      const r1 = Math.floor(a / 6), c1 = a % 6, r2 = Math.floor(b / 6), c2 = b % 6;
+      if (r1 !== r2 && c1 !== c2) return null;
+      const n = Math.max(Math.abs(r2 - r1), Math.abs(c2 - c1));
+      const dr = Math.sign(r2 - r1), dc = Math.sign(c2 - c1);
+      return Array.from({ length: n + 1 }, (_, k) => (r1 + dr * k) * 6 + c1 + dc * k);
+    }
+    function owner(i) { for (const [w, cells] of found) if (cells.includes(i)) return w; return null; }
+    function draw() {
+      $("#wl").innerHTML = WORDS.map(w => `<span class="${found.has(w) ? 'got' : ''}">${w}</span>`).join('');
+      const all = found.size === WORDS.length;
+      $("#fw").innerHTML = Array.from({ length: 36 }, (_, i) => {
+        const w = owner(i);
+        const cls = w ? 'found' : all ? 'left' : sel === i ? 'sel' : '';
+        return `<button class="${cls}" data-i="${i}" ${w ? `style="background:${COLORS[WORDS.indexOf(w)]}"` : ''} ${all ? 'disabled' : ''}>${at(i)}</button>`;
+      }).join('');
+      $("#fw").querySelectorAll('button').forEach(b => b.onclick = () => tap(+b.dataset.i));
+      if (all) $("#final").hidden = false;
+    }
+    function tap(i) {
+      if (sel === null) { sel = i; $("#m").textContent = ''; draw(); return; }
+      if (sel === i) { sel = null; draw(); return; }
+      const cells = cellsBetween(sel, i);
+      sel = null;
+      if (!cells) { say('Слова идут только по строке или по столбику. Выбери заново.', false); draw(); return; }
+      const fwd = cells.map(at).join(''), back = [...fwd].reverse().join('');
+      const w = WORDS.find(x => !found.has(x) && (x === fwd || x === back));
+      if (!w) { say(`«${fwd}» — такого слова в списке нет. Выбери заново.`, false); draw(); return; }
+      found.set(w, cells);
+      say(found.size === WORDS.length ? 'Все 7 слов найдены! Посмотри на жёлтые буквы.' : `Нашёл: ${w}!`, true);
+      draw();
+    }
+    $("#check").onclick = () => {
+      const a = $("#ans").value.toUpperCase().replace(/Ё/g, 'Е').replace(/[^А-Я]/g, '');
+      if (a !== 'СОЛНЦЕ') { say('Пока не то. Читай жёлтые буквы строка за строкой.', false); return; }
+      $("#final").hidden = true;
+      solved('СОЛНЦЕ! Главное слово найдено.');
+    };
+    draw();
+  },
+
+  done() {
+    card.className = "card final";
+    card.innerHTML = `
+      <div class="big-emoji">☀️🤖🔭</div>
+      <h1>Солнце возвращается!</h1>
+      <p>Снежик расчистил дорожку, купол открыт, маяк передал сигнал. С сегодняшнего дня каждый день будет чуть-чуть длиннее. А вот и пароль дня:</p>
+      <div class="password">${PASSWORD}</div>
+      <p><b>Скажи пароль маме или папе, пока собираешься в школу!</b></p>
+      <button class="ghost" id="again">Пройти заново</button>`;
+    $("#again").onclick = () => go(0);
+    confetti();
+  }
+};
+
+function render() {
+  if (cleanup) { cleanup(); cleanup = null; }
+  progress();
+  if (STEPS[step] !== "done") card.className = "card";
+  document.onkeydown = null;
+  VIEWS[STEPS[step]]();
+}
+function confetti() {
+  const box = document.getElementById("confetti"), colors = ["#b5541a", "#f4b740", "#e8455a", "#2fbf71", "#ffffff"];
+  box.innerHTML = Array.from({ length: 80 }, () => {
+    const l = Math.random() * 100, d = 2.5 + Math.random() * 2.5, del = Math.random() * 1.5, c = colors[Math.floor(Math.random() * colors.length)];
+    return `<i style="left:${l}%;background:${c};animation-duration:${d}s;animation-delay:${del}s"></i>`;
+  }).join("");
+}
+(function snow() {
+  document.getElementById("snow").innerHTML = Array.from({ length: 20 }, () => {
+    const l = Math.random() * 100, d = 8 + Math.random() * 10, del = -Math.random() * 18, s = 10 + Math.random() * 12;
+    return `<i style="left:${l}%;font-size:${s}px;animation-duration:${d}s;animation-delay:${del}s">❄</i>`;
+  }).join("");
+})();
+render();
+</script>
+</body>
+</html>
