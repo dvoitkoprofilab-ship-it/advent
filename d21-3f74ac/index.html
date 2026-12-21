@@ -53,6 +53,14 @@
   .panel strong { display:block; font-size:15px }
   .cargo { font-size:22px; min-height:34px }
   .moves button { padding:10px 3px; font-size:16px; min-height:46px }
+  .paper-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; margin:8px 0 16px; }
+  .paper-grid button, .fold-cell { min-width:0; border-radius:4px; padding:0; display:grid; place-items:center; }
+  .paper-grid button { height:44px; background:white; color:#16666b; border:1px solid #718f96; }
+  .paper-grid button[aria-pressed=true] { background:#16666b; color:white; }
+  .fold-cell { height:18px; background:#cee3df; }
+  .fold-cell.blank { background:transparent; }
+  .paper-grid button:nth-child(6n+4) { border-left:2px dashed #16666b; }
+  .paper-grid button:nth-child(n+13):nth-child(-n+18) { border-top:2px dashed #16666b; }
   .level { width:52px; height:56px; margin:6px auto; border:3px solid #377984;
     border-top:0; border-radius:0 0 12px 12px; background:linear-gradient(to top,#64c7d7 var(--fill),white var(--fill)) }
 
@@ -75,7 +83,7 @@
 
 <script>
 const PASSWORD = "ПОЛЯРНЫЙ ЧАЙ";
-const STEPS = ["intro", "river", "water", "done"];
+const STEPS = ["intro", "river", "water", "paper", "done"];
 const KEY = "polar-station-21-12";
 let step = 0;
 try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 0 && v < STEPS.length) step = v; } catch (e) {}
@@ -100,7 +108,7 @@ let cleanup = null;
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 function stationTask(number, title, rules, tipList) {
-  card.innerHTML = `<span class="tag">Испытание ${number} из 2</span><h2>${title}</h2><p>${rules}</p>
+  card.innerHTML = `<span class="tag">Испытание ${number} из ${STEPS.length - 2}</span><h2>${title}</h2><p>${rules}</p>
     <div class="pair" id="board" aria-live="polite"></div><div class="moves" id="moves"></div>
     <p class="msg" id="m" role="status"></p><button id="forward" hidden>Дальше</button>
     <button class="ghost" id="hint">Подсказка</button><div id="hints"></div>`;
@@ -126,9 +134,9 @@ function solved(message) {
 const VIEWS = {
 
   intro() {
-    card.innerHTML = `<div class="big-emoji">🛶❄️</div><span class="time">21 декабря · 5–7 минут</span>
+    card.innerHTML = `<div class="big-emoji">🛶❄️</div><span class="time">21 декабря · 7–10 минут</span>
       <h1>Утро на полярной станции</h1><p>«Приём! Это полярная станция. Мост занесло снегом. На том берегу ждут пёс, заяц и завтрак зайца. Выручишь?»</p>
-      <p>Лодка у причала. Доставь всех на станцию, а потом поставим чайник.</p><button id="start">К лодке</button>`;
+      <p>Лодка у причала. Доставь всех на станцию, поставь чайник и укрась окно к завтраку.</p><button id="start">К лодке</button>`;
     $("#start").onclick = next;
   },
   river() {
@@ -187,6 +195,44 @@ const VIEWS = {
       }
     }
     draw();
+  },
+  paper() {
+    stationTask(3, 'Бумажный фонарик', 'Пока закипает чайник, украсим окно. Полярник сложил лист по пунктиру дважды: загнул левую половину направо, а затем верхнюю — вниз. Одним нажатием дырокола он пробил все слои.',
+      ['Начни с места прокола: эта клетка останется дырочкой и после разворота.', 'Разверни верхнюю половину. Вторая дырочка окажется прямо над первой, на таком же расстоянии от сгиба.', 'Теперь разверни левую половину. Каждой дырочке справа соответствует дырочка слева на том же расстоянии от вертикального сгиба.']);
+    const board = $("#board");
+    board.className = "";
+    board.innerHTML = `<strong>Сложенный лист</strong><div class="paper-grid" id="fold" role="img"
+      aria-label="Лист занимает нижнюю правую четверть. Прокол в третьем ряду, пятой клетке слева."></div>
+      <p>● — место прокола. Где будут дырочки, когда лист развернут? Отметь клетки. Повторное нажатие снимает отметку.</p>
+      <div class="paper-grid" id="sheet" role="group" aria-label="Развёрнутый лист"></div>`;
+    const holes = new Set([7, 10, 13, 16]);
+    const marked = new Set();
+    for (let i = 0; i < 24; i++) {
+      const row = Math.floor(i / 6), col = i % 6;
+      const preview = document.createElement('span');
+      preview.className = 'fold-cell' + (row < 2 || col < 3 ? ' blank' : '');
+      preview.textContent = i === 16 ? '●' : '';
+      $("#fold").append(preview);
+      const cell = document.createElement('button');
+      cell.setAttribute('aria-label', `Ряд ${row + 1}, клетка ${col + 1}`);
+      cell.setAttribute('aria-pressed', 'false');
+      cell.onclick = () => {
+        if (marked.has(i)) marked.delete(i);
+        else marked.add(i);
+        cell.setAttribute('aria-pressed', String(marked.has(i)));
+        cell.textContent = marked.has(i) ? '●' : '';
+        $("#m").textContent = '';
+      };
+      $("#sheet").append(cell);
+    }
+    moveButton('Проверить', false, () => {
+      if (marked.size !== holes.size || [...holes].some(i => !marked.has(i))) {
+        say('Пока узор другой. Посмотри, как далеко прокол от каждого сгиба.', false);
+        return;
+      }
+      $("#sheet").querySelectorAll('button').forEach(cell => cell.disabled = true);
+      solved('Точно! Свет пробивается сквозь все четыре дырочки. Чай готов!');
+    });
   },
 
   done() {
