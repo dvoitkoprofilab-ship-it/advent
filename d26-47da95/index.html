@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Зимняя олимпиада</title>
+<style>
+  :root {
+    --bg: #0d2b52; --bg2: #2b6cb0; --card: #f6fbff; --ink: #1f2a37; --muted: #5d6b7a;
+    --accent: #1d62a8; --gold: #f4b740; --ok: #2f9e6b; --bad: #d9475a; --line: #d6e4ef;
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: radial-gradient(circle at 80% 0%, var(--bg2), var(--bg) 70%);
+    background-attachment: fixed; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px; line-height: 1.45; padding: 20px 16px 40px;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .snow i { position: absolute; top: -10px; color: #fff; opacity: .7; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; }
+  .progress { display: flex; gap: 6px; margin: 0 0 14px; }
+  .progress span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); }
+  .progress span.done { background: var(--gold); }
+  .card { background: var(--card); border-radius: 18px; padding: 22px 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .tag { display: inline-block; font-size: 14px; font-weight: 700; color: #fff; background: var(--accent); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; }
+  h2 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  .big-emoji { font-size: 54px; text-align: center; margin: 4px 0 8px; }
+  .time { display: inline-block; font-size: 14px; color: var(--muted); background: #eef3f8; border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+  button {
+    font: inherit; border: 0; border-radius: 12px; padding: 14px 16px; cursor: pointer;
+    background: var(--accent); color: #fff; font-weight: 700; width: 100%; touch-action: manipulation;
+  }
+  button:disabled { opacity: .45; }
+  button.light { background: #fff; color: var(--ink); border: 2px solid var(--line); font-weight: 600; }
+  button.ghost { background: transparent; color: var(--muted); font-weight: 500; padding: 8px; margin-top: 6px; }
+  .row { display: flex; gap: 8px; }
+  .msg { min-height: 1.4em; font-size: 16px; margin: 8px 0 0; }
+  .msg.bad { color: var(--bad); } .msg.good { color: var(--ok); font-weight: 700; }
+  .hint { font-size: 15px; color: var(--muted); }
+  .hintbox { background: #fff4d6; border: 2px dashed var(--gold); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; font-size: 16px; }
+  input[type=text] { font: inherit; width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); font-size: 22px; text-align: center; margin: 4px 0 10px; }
+  input[type=text]:focus { outline: none; border-color: var(--gold); }
+
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #fff; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px; }
+  .badge.me { background: var(--accent); } .badge.bro { background: #d9475a; } .badge.mom { background: #c2549b; } .badge.dad { background: #2f7fb8; } .badge.fam { background: #2f9e6b; }
+  .secret { background: #fff4d6; border: 2px dashed var(--gold); border-radius: 12px; padding: 10px 12px; margin: 8px 0 12px; font-size: 17px; }
+  .okb { background: var(--ok); } .badb { background: var(--bad); }
+  .timer { font-size: 46px; font-weight: 800; text-align: center; margin: 6px 0; font-variant-numeric: tabular-nums; }
+  .timer.low { color: var(--bad); }
+  .who { font-size: 30px; font-weight: 800; text-align: center; margin: 6px 0; }
+  .players { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0 10px; }
+  .players span { padding: 4px 12px; border-radius: 999px; background: #e6eef6; font-size: 16px; }
+  .players span.cur { background: var(--gold); font-weight: 800; }
+  .players span.out { text-decoration: line-through; opacity: .45; }
+
+  #forward { margin-top:10px; } #forward, #m { scroll-margin-bottom:16px; }
+  .center { text-align:center; }
+  .round { text-align:center; font-weight:700; margin:2px 0 6px; }
+  .bignum { font-size:56px; font-weight:800; text-align:center; margin:4px 0; line-height:1.1; }
+  .bignum small { font-size:24px; color:var(--muted); }
+  .bigword { font-size:34px; line-height:1.15; font-weight:800; text-align:center; background:#fff4d6; border-radius:14px; padding:26px 8px; margin:10px 0; overflow-wrap:anywhere; }
+  .score2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:6px 0 10px; }
+  .score2 div { background:#e9eff7; border-radius:12px; padding:6px 10px; text-align:center; border:3px solid transparent; }
+  .score2 div.turn { border-color:var(--gold); } .score2 b { display:block; font-size:28px; line-height:1.1; }
+  .stack > button { margin-top:8px; }
+  ol.steps { margin:0 0 12px; padding-left:24px; } ol.steps li { margin-bottom:6px; }
+
+  .ski { display:grid; gap:4px; margin:12px 0; }
+  .ski button { padding:0; height:62px; border-radius:10px; font-size:26px; background:#dbe8f6; color:#fff; line-height:1; }
+  .ski button.R { background:#d9475a; } .ski button.L { background:#2f7fb8; }
+  .ski button span { display:block; font-size:18px; margin-top:4px; }
+  .duel { position:fixed; inset:0; z-index:4; background:#0d2b52; display:grid; grid-template-rows:1fr 34px 1fr; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+  .half { padding:14px 14px 10px; display:flex; flex-direction:column; justify-content:center; background:#e9f2fc; }
+  .half.top { transform:rotate(180deg); background:#fdebed; }
+  .half.off { opacity:.45; }
+  .half .ex { font-size:40px; font-weight:800; text-align:center; margin:4px 0 10px; }
+  .half .nm { text-align:center; font-size:16px; color:var(--muted); min-height:1.5em; }
+  .half .ans { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .half .ans button { font-size:26px; padding:16px 0; }
+  .half.top .ans button { background:#d9475a; }
+  .mid { display:flex; align-items:center; justify-content:center; gap:14px; color:#fff; font-weight:800; font-size:20px; }
+  .mf { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; max-width:320px; margin:8px auto; user-select:none; -webkit-user-select:none; }
+  .mf button { aspect-ratio:1; padding:0; font-size:21px; font-weight:800; border-radius:7px; background:#9cc3ea; color:var(--ink); }
+  .mf button.op { background:#eef5fc; } .mf button.hit { background:#ffd3d9; }
+  .c1 { color:#1d62a8 !important; } .c2 { color:#22854f !important; } .c3 { color:#c93a4d !important; }
+  .mode button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .tgts { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:12px 0; }
+  .tgts button { aspect-ratio:1; border-radius:50%; background:#222b36; padding:0; font-size:24px; }
+  .tgts button.hit { background:#fff; box-shadow:inset 0 0 0 5px var(--ok); color:var(--ok); }
+  .bigcount { font-size:88px; font-weight:800; text-align:center; line-height:1.1; margin:10px 0; color:var(--accent); }
+  .medals { font-size:19px; } .medals p { background:#eef5fc; border-radius:12px; padding:10px 12px; margin:0 0 8px; }
+
+  .final h1 { text-align: center; color: var(--accent); }
+  .final p { text-align: center; }
+  .password { font-size: 28px; font-weight: 800; letter-spacing: .08em; text-align: center; color: var(--ink); background: #fff4d6; border: 2px dashed var(--gold); border-radius: 14px; padding: 14px; margin: 10px 0 14px; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: drop linear forwards; }
+  @keyframes drop { to { transform: translateY(115vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow, .confetti { display: none; } }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="card" id="card"></div>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+const PASSWORD = "ЗОЛОТАЯ МЕДАЛЬ";
+const STEPS = ["intro", "skiers", "duel", "field", "sync", "biathlon", "relay", "done"];
+const KEY = "winter-games-26-12";
+let step = 0;
+try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 0 && v < STEPS.length) step = v; } catch (e) {}
+const card = document.getElementById("card");
+const $ = s => card.querySelector(s);
+function save() { try { localStorage.setItem(KEY, String(step)); } catch (e) {} }
+function go(n) { step = n; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+const next = () => go(step + 1);
+function progress() {
+  document.getElementById("progress").innerHTML = STEPS.slice(1).map((s, k) => `<span class="${step >= k + 1 ? "done" : ""}"></span>`).join("");
+}
+function say(text, good) { const m = $("#m"); m.className = "msg " + (good ? "good" : "bad"); m.textContent = text; }
+// Подсказки: st = { n: 0 } хранит, сколько уже открыто, — так они не пропадают при перерисовке.
+function hints(list, st = { n: 0 }) {
+  const btn = $("#hint"), box = $("#hints");
+  const show = () => { box.innerHTML = list.slice(0, st.n).map(h => `<div class="hintbox">${h}</div>`).join(""); btn.style.display = st.n >= list.length ? "none" : ""; };
+  btn.onclick = () => { if (st.n < list.length) st.n++; show(); };
+  show();
+}
+
+let cleanup = null;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const ROLE = { me: "🧒", bro: "🧑", mom: "👩", dad: "👨", fam: "👨‍👩‍👦‍👦" };
+const badge = (r, t) => `<span class="badge ${r}">${ROLE[r]} ${t}</span>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const fam = (role, tag, html) => { card.innerHTML = badge(role, tag) + html; window.scrollTo(0, 0); };
+// Головоломка: сообщение, подсказки и кнопка «Дальше» после решения.
+function puzzle(role, tag, title, body, tips, onNext = next) {
+  fam(role, tag, `<h2>${title}</h2>${body}<p class="msg" id="m" role="status"></p><button id="forward" hidden>Дальше</button>
+    <button class="ghost" id="hint">Подсказка</button><div id="hints"></div>`);
+  hints(tips);
+  $("#forward").onclick = onNext;
+}
+function solved(message) {
+  say(message, true);
+  card.querySelectorAll(".lock").forEach(el => el.hidden = true);
+  $("#hint").hidden = $("#hints").hidden = true;
+  $("#forward").hidden = false;
+}
+const clearMsg = () => { const m = $("#m"); if (m) m.textContent = ''; };
+// Сообщение или кнопка «Дальше» могут оказаться ниже края экрана — подкручиваем к ним.
+card.addEventListener('click', () => {
+  const m = $("#m"), f = $("#forward");
+  if (m && m.textContent) (f && !f.hidden ? f : m).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
+// Таймер в элементе #t; идёт по часам, поэтому не отстаёт, если экран погас.
+function clock(sec, onEnd) {
+  const end = Date.now() + sec * 1000;
+  let id = null;
+  const stop = () => { clearInterval(id); if (cleanup === stop) cleanup = null; };
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)), t = $("#t");
+    if (t) { t.textContent = left > 0 ? (sec >= 60 ? `${left / 60 | 0}:${String(left % 60).padStart(2, '0')}` : left) : 'Стоп!'; t.classList.toggle('low', left <= Math.min(10, sec / 3)); }
+    if (left <= 0) { stop(); if (onEnd) onEnd(); }
+  };
+  id = setInterval(tick, 250); cleanup = stop; tick();
+  return stop;
+}
+const plural = (n, one, few, many) => { const a = n % 100, b = n % 10; return a > 10 && a < 20 ? many : b === 1 ? one : b > 1 && b < 5 ? few : many; };
+
+const VIEWS = {
+
+  intro() {
+    card.innerHTML = `<div class="big-emoji">🏔️🥇</div><span class="time">26 декабря · минут 40–60 · вся семья</span>
+      <h1>Зимняя олимпиада</h1>
+      <p>Внимание, сегодня в вашем доме открываются <b>семейные Олимпийские игры</b>! В программе шесть видов спорта: для ума, для скорости, для меткости и для дружбы.</p>
+      <p>Значок над заданием подскажет, кто выходит на старт. В конце — награждение и пароль дня.</p>
+      <p class="hint">Пригодятся: 5 пар носков, скатанных в шарики, и корзина или коробка.</p>
+      <button id="b">Зажечь олимпийский огонь 🔥</button>`;
+    $("#b").onclick = next;
+  },
+
+  skiers() {
+    // Наименьшее число ходов: 8 и 15 (check_weekend.py).
+    let lv = 0;
+    const play = () => {
+      const k = 2 + lv, MIN = k * (k + 2);
+      const START = 'R'.repeat(k) + '_' + 'L'.repeat(k), GOAL = 'L'.repeat(k) + '_' + 'R'.repeat(k);
+      let s = START, hist = [], done = false;
+      puzzle('me', 'Вид спорта 1 · Ты', 'Лыжники на узкой трассе', `<p>Две команды встретились на узкой лыжне. Поменяй их местами: <b>красные — направо, синие — налево</b>.</p>
+        <p class="hint">Нажми на лыжника. Он едет только вперёд: на соседнее свободное место или перепрыгивает через <b>одного</b> лыжника, если за ним свободно.</p>
+        <div class="round">Трасса ${lv + 1} из 2</div><div class="ski" id="ski" style="grid-template-columns:repeat(${2 * k + 1},1fr)"></div>
+        <div class="lock row"><button class="light" id="undo">↩ Назад</button><button class="light" id="reset">↺ Сначала</button></div>`,
+        ['Если два лыжника одного цвета встали вплотную посреди трассы, а навстречу им едут чужие, — получится пробка. Старайся, чтобы цвета чередовались.',
+         'Правило: можешь перепрыгнуть чужого — прыгай. Не можешь — двигай того, после чего появится прыжок. Через своих не прыгай.',
+         lv ? 'Места считай слева, от 1 до 7. Нажимай по очереди: 3, 5, 6, 4, 2, 1, 3, 5, 7, 6, 4, 2, 3, 5, 4.' : 'Места считай слева, от 1 до 5. Нажимай по очереди: 2, 4, 5, 3, 1, 2, 4, 3.'],
+        () => { lv++; lv < 2 ? play() : next(); });
+      const target = i => { const d = s[i] === 'R' ? 1 : -1; return s[i + d] === '_' ? i + d : s[i + d] && s[i + 2 * d] === '_' ? i + 2 * d : -1; };
+      const draw = () => {
+        $("#ski").innerHTML = [...s].map((c, i) => `<button data-i="${i}" class="${c === '_' ? '' : c}" aria-label="место ${i + 1}">${c === '_' ? '' : `⛷️<span>${c === 'R' ? '→' : '←'}</span>`}</button>`).join('');
+        $("#ski").querySelectorAll('button').forEach(b => b.onclick = () => tap(+b.dataset.i));
+      };
+      const tap = i => {
+        if (done || s[i] === '_') return;
+        clearMsg();
+        const t = target(i);
+        if (t < 0) { say('Этому лыжнику сейчас ехать некуда.', false); return; }
+        hist.push(s); const a = [...s]; a[t] = a[i]; a[i] = '_'; s = a.join(''); draw();
+        if (s === GOAL) { done = true; solved(`Разъехались за ${hist.length} ходов${lv ? '! Чистое золото!' : '! Теперь команды побольше.'}`); return; }
+        if (![...s].some((c, j) => c !== '_' && target(j) >= 0)) say('Пробка! Ехать больше некому. Вернись на несколько ходов назад.', false);
+      };
+      $("#undo").onclick = () => { clearMsg(); if (hist.length) s = hist.pop(); draw(); };
+      $("#reset").onclick = () => { clearMsg(); s = START; hist = []; draw(); };
+      draw();
+    };
+    play();
+  },
+
+  duel() {
+    const GOAL = 10, rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const make = who => {
+      let t, a;
+      if (who === 0) { // для 10 лет
+        const k = rnd(0, 2);
+        if (k === 0) { const x = rnd(12, 58), y = rnd(11, 39); t = `${x} + ${y}`; a = x + y; }
+        else if (k === 1) { const x = rnd(31, 90), y = rnd(5, 28); t = `${x} − ${y}`; a = x - y; }
+        else { const x = rnd(3, 9), y = rnd(3, 9); t = `${x} × ${y}`; a = x * y; }
+      } else { // брату сложнее
+        const k = rnd(0, 2);
+        if (k === 0) { const x = rnd(13, 29), y = rnd(4, 9); t = `${x} × ${y}`; a = x * y; }
+        else if (k === 1) { const x = rnd(210, 620), y = rnd(58, 189); t = `${x} − ${y}`; a = x - y; }
+        else { const y = rnd(6, 9), q = rnd(12, 24); t = `${y * q} : ${y}`; a = q; }
+      }
+      const o = new Set([a]);
+      while (o.size < 3) { const w = a + [-10, 10, -2, 2, -1, 1, -20, 20][rnd(0, 7)]; if (w > 0) o.add(w); }
+      return { t, a, o: shuffle([...o]) };
+    };
+    const wins = [0, 0];
+    const intro = () => {
+      fam('bro', 'Вид спорта 2 · Ты против брата', `<h2>Счёт наперегонки</h2>
+        <p>Положите телефон на стол <b>между собой</b>: нижняя половина экрана — твоя, верхняя — брата.</p>
+        <p>Решайте примеры и нажимайте верный ответ. Кто первым решит <b>${GOAL}</b> — победил! За ошибку — 3 секунды штрафа.</p>
+        <p class="hint">У брата примеры сложнее, чтобы всё было честно.</p><button id="b">На старт!</button>`);
+      $("#b").onclick = go3;
+    };
+    const go3 = () => {
+      fam('bro', 'Счёт наперегонки', `<p class="center">Приготовиться…</p><div class="bigcount" id="t"></div>`);
+      clock(3, race);
+    };
+    let timers = [];
+    const race = () => {
+      timers = [];
+      const pts = [0, 0], q = [make(0), make(1)], lock = [false, false]; let over = false;
+      card.innerHTML = `<div class="duel"><div class="half top" id="h1"></div><div class="mid" id="mid"></div><div class="half" id="h0"></div></div>`;
+      cleanup = () => timers.forEach(clearTimeout);
+      const mid = () => { $("#mid").innerHTML = `<span>Ты ${pts[0]}</span><span>до ${GOAL}</span><span>Брат ${pts[1]}</span>`; };
+      const draw = i => {
+        const h = $("#h" + i); h.classList.toggle('off', lock[i]);
+        h.innerHTML = `<div class="nm">${lock[i] ? 'Штраф 3 секунды…' : i ? 'Брат' : 'Ты'}</div><div class="ex">${q[i].t}</div><div class="ans">${q[i].o.map(o => `<button data-o="${o}">${o}</button>`).join('')}</div>`;
+        h.querySelectorAll('button').forEach(b => b.onpointerdown = () => hit(i, +b.dataset.o));
+      };
+      const hit = (i, o) => {
+        if (over || lock[i]) return;
+        if (o === q[i].a) {
+          pts[i]++; mid();
+          if (pts[i] >= GOAL) { over = true; timers.push(setTimeout(() => end(i, pts), 400)); return; }
+          q[i] = make(i); draw(i);
+        } else { lock[i] = true; draw(i); timers.push(setTimeout(() => { lock[i] = false; q[i] = make(i); if (!over) draw(i); }, 3000)); }
+      };
+      mid(); draw(0); draw(1); 
+    };
+    const end = (w, pts) => {
+      timers.forEach(clearTimeout); cleanup = null; wins[w]++;
+      fam('bro', 'Счёт наперегонки', `<div class="big-emoji">${w ? '🧑' : '🧒'}🏁</div><h2 class="center">${w ? 'Брат финишировал первым!' : 'Ты финишировал первым!'}</h2>
+        <p class="center">Счёт примеров: ты <b>${pts[0]}</b> — брат <b>${pts[1]}</b><br>Победы в забегах: ${wins[0]} : ${wins[1]}</p>
+        <div class="stack"><button id="b">К следующему виду</button><button class="light" id="re">Реванш!</button></div>`);
+      $("#b").onclick = next; $("#re").onclick = go3;
+    };
+    intro();
+  },
+
+  field() {
+    // Решается без угадывания (check_weekend.py).
+    const N = 7, MINES = ['1,3', '2,1', '3,2', '3,5', '3,6', '5,3', '6,0', '6,1'];
+    const st = {}; let flag = false, falls = 0, done = false;
+    puzzle('me', 'Вид спорта 3 · Ты', 'Слалом через сугробы', `<p>На склоне спрятано <b>8 глубоких ям</b> под снегом. Открой все безопасные клетки и не провались!</p>
+      <p class="hint">Число показывает, сколько ям вокруг клетки — считая и наискосок. Нашёл яму — включи «Флажок» и отметь её. Угадывать не нужно: всё можно вычислить.</p>
+      <div class="lock row mode"><button class="light" id="mo">👟 Открыть</button><button class="light" id="mf">🚩 Флажок</button></div>
+      <div class="mf" id="f"></div><p class="hint center" id="info"></p>`,
+      ['Если вокруг числа осталось столько же закрытых клеток, сколько оно показывает, — все они ямы. Ставь флажки.',
+       'Если вокруг числа уже отмечены все ямы, остальные закрытые клетки рядом с ним безопасны. Открывай!',
+       'Ямы (ряд, клетка слева): 2-й ряд — 4-я; 3-й — 2-я; 4-й — 3-я, 6-я и 7-я; 6-й — 4-я; 7-й — 1-я и 2-я.']);
+    const near = k => { const [r, c] = k.split(',').map(Number), o = []; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if ((a || b) && r + a >= 0 && r + a < N && c + b >= 0 && c + b < N) o.push((r + a) + ',' + (c + b)); return o; };
+    const num = k => near(k).filter(x => MINES.includes(x)).length;
+    const open = k => { const q = [k]; while (q.length) { const x = q.pop(); if (st[x] === 'o') continue; st[x] = 'o'; if (!num(x)) q.push(...near(x)); } };
+    const draw = () => {
+      let h = '';
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const k = r + ',' + c, s = st[k], n = s === 'o' ? num(k) : 0; h += `<button data-k="${k}" class="${s === 'o' ? 'op c' + n : s === 'x' ? 'hit' : ''}" aria-label="ряд ${r + 1}, клетка ${c + 1}">${s === 'o' ? n || '' : s === 'f' ? '🚩' : s === 'x' ? '🕳️' : ''}</button>`; }
+      $("#f").innerHTML = h;
+      $("#f").querySelectorAll('button').forEach(b => b.onclick = () => tap(b.dataset.k));
+      const f = Object.values(st).filter(x => x === 'f' || x === 'x').length;
+      $("#info").textContent = `Отмечено ям: ${f} из 8 · Падений: ${falls}`;
+      $("#mo").classList.toggle('on', !flag); $("#mf").classList.toggle('on', flag);
+    };
+    const tap = k => {
+      if (done || st[k] === 'o' || st[k] === 'x') return;
+      clearMsg();
+      if (flag) { if (st[k] === 'f') delete st[k]; else st[k] = 'f'; draw(); return; }
+      if (st[k] === 'f') { say('Здесь стоит флажок. Чтобы убрать его, включи «Флажок».', false); return; }
+      if (MINES.includes(k)) { st[k] = 'x'; falls++; draw(); say('Ух, провалился! Яма теперь видна — едем дальше.', false); return; }
+      open(k); draw();
+      if (Object.values(st).filter(x => x === 'o').length === N * N - MINES.length) { done = true; solved(falls ? `Склон пройден! Падений: ${falls}.` : 'Склон пройден без единого падения! Это золото!'); }
+    };
+    $("#mo").onclick = () => { flag = false; draw(); }; $("#mf").onclick = () => { flag = true; draw(); };
+    open('0,6'); draw();
+  },
+
+  sync() {
+    const Q = ['Зимний фрукт', 'Цвет ёлочного шара', 'Блюдо на новогоднем столе', 'Зимнее животное', 'То, что лежит в мешке Деда Мороза', 'Зимняя игра на улице', 'Новогодний мультфильм или фильм', 'Самый уютный предмет в доме', 'Кто в нашей семье громче всех смеётся', 'Лучшее занятие на каникулах'];
+    let i = 0, ok = 0;
+    const intro = () => {
+      fam('mom', 'Вид спорта 4 · Ты и мама', `<h2>Синхронное катание</h2><p>Мама, на лёд! Вы — пара, и главное в ней — <b>думать одинаково</b>.</p>
+        <p>На экране появится тема. После отсчёта вы <b>одновременно</b> говорите вслух первое слово, которое пришло в голову. Совпало — балл!</p>
+        <p class="hint">Договариваться и подмигивать нельзя. Всего ${Q.length} тем.</p><button id="b">Выходим на лёд</button>`);
+      $("#b").onclick = theme;
+    };
+    const theme = () => {
+      fam('mom', `Тема ${i + 1} из ${Q.length} · Совпало: ${ok}`, `<div class="bigword">${Q[i]}</div><p class="center">Придумали? Ничего не говорите!</p><button id="b">Готовы — отсчёт!</button>`);
+      $("#b").onclick = () => { fam('mom', `Тема ${i + 1} из ${Q.length}`, `<div class="bigword">${Q[i]}</div><div class="bigcount" id="t"></div>`); clock(3, speak); };
+    };
+    const speak = () => {
+      fam('mom', `Тема ${i + 1} из ${Q.length}`, `<div class="bigword">${Q[i]}</div><div class="bigcount" style="font-size:48px">ГОВОРИТЕ!</div>
+        <div class="row"><button class="okb" id="y">Совпало!</button><button class="badb" id="n">Разное</button></div>`);
+      const go = d => { ok += d; i++; i < Q.length ? theme() : end(); };
+      $("#y").onclick = () => go(1); $("#n").onclick = () => go(0);
+    };
+    const end = () => {
+      fam('mom', 'Ты и мама', `<div class="big-emoji">⛸️</div><h2 class="center">Оценка судей: ${ok} из ${Q.length}</h2>
+        <p class="center">${ok >= 7 ? 'Вы читаете мысли друг друга!' : ok >= 4 ? 'Отличная пара — судьи аплодируют стоя!' : 'Зато сколько разных идей! Удивительные ответы — тоже искусство.'}</p><button id="b">К следующему виду</button>`);
+      $("#b").onclick = next;
+    };
+    intro();
+  },
+
+  biathlon() {
+    const WHO = [['Ты', '🧒', [3, 4, 5]], ['Папа', '👨', [5, 6, 7]]], hits = [0, 0];
+    let rnd = 0, who = 0;
+    const intro = () => {
+      fam('dad', 'Вид спорта 5 · Ты против папы', `<h2>Домашний биатлон</h2><p>Скатайте 5 пар носков в снежки. Поставьте корзину на пол и отметьте линию броска.</p>
+        <p>Три огневых рубежа, на каждом <b>5 бросков</b>. Каждый промах — <b>штрафной круг</b>: одно приседание. С каждым рубежом линия дальше.</p>
+        <p class="hint">Папа бросает с большего расстояния — так честнее.</p><button id="b">На огневой рубеж!</button>`);
+      $("#b").onclick = shoot;
+    };
+    const shoot = () => {
+      const [name, em, dist] = WHO[who], t = Array(5).fill(false);
+      fam(who ? 'dad' : 'me', `Рубеж ${rnd + 1} из 3 · Бросает: ${name}`, `<div class="who">${em} ${name}</div><p class="center">Расстояние до корзины — <b>${dist[rnd]} ${plural(dist[rnd], 'шаг', 'шага', 'шагов')}</b></p>
+        <p class="hint center">Попал — нажми на мишень, она закроется.</p><div class="tgts">${t.map((_, i) => `<button data-i="${i}" aria-label="мишень ${i + 1}"></button>`).join('')}</div>
+        <div class="score2"><div>Ты<b>${hits[0]}</b></div><div>Папа<b>${hits[1]}</b></div></div><button id="b">5 бросков сделано</button>`);
+      card.querySelectorAll('.tgts button').forEach(b => b.onclick = () => { const i = +b.dataset.i; t[i] = !t[i]; b.classList.toggle('hit', t[i]); b.textContent = t[i] ? '✓' : ''; });
+      $("#b").onclick = () => {
+        const h = t.filter(Boolean).length, miss = 5 - h; hits[who] += h;
+        fam(who ? 'dad' : 'me', `Рубеж ${rnd + 1} из 3 · ${name}`, `<div class="big-emoji">${miss ? '🏃' : '🎯'}</div><h2 class="center">Попаданий: ${h} из 5</h2>
+          <p class="center">${miss ? `Штрафные круги: <b>${miss} ${plural(miss, 'приседание', 'приседания', 'приседаний')}</b>. Раз, два!` : 'Все мишени закрыты! Штрафа нет.'}</p><button id="b">${rnd === 2 && who === 1 ? 'Финиш!' : 'Дальше'}</button>`);
+        $("#b").onclick = () => { who = 1 - who; if (!who) rnd++; rnd < 3 ? shoot() : end(); };
+      };
+    };
+    const end = () => {
+      const [a, b] = hits;
+      fam('dad', 'Ты против папы', `<div class="big-emoji">🏅</div><h2 class="center">${a === b ? 'Ничья!' : a > b ? 'Ты победил!' : 'Папа победил!'}</h2><p class="center">Попаданий из 15: ты — <b>${a}</b>, папа — <b>${b}</b></p>
+        <button id="b">К последнему виду</button>`);
+      $("#b").onclick = next;
+    };
+    intro();
+  },
+
+  relay() {
+    const WORDS = shuffle('снеговик,холодильник,будильник,каникулы,динозавр,пылесос,варежка,космонавт,пельмени,светофор,зонтик,хоккей,пингвин,бабушка,подушка,барабан,лифт,шоколад,крокодил,телефон,гирлянда,сосулька,учитель,поезд,арбуз,зеркало,карандаш,батарея,фейерверк,пират,носки,кактус,радуга,велосипед,библиотека,клоун,вулкан,блины,ножницы,каток,жираф,мороженое,рюкзак,микроскоп,робот,компот,одеяло,футболист,лестница,чайник,принцесса,якорь,попугай,метель,пижама,магнит,скамейка,аквариум,дирижёр,чемодан,ёжик,самолёт,мультфильм,дневник,фонарь,печенье,осьминог,маяк,пуговица,зоопарк,термометр,хомяк,кроссовки,парашют,пицца,молоток,русалка,балкон,верблюд,снегокат,расчёска,экскаватор,сахар,волшебник,трамвай,картошка,кукла,пчела,матрас,свисток,музей,ракета,паутина,одуванчик,кастрюля,капитан,лимон'.split(','));
+    const TEAM = ['Ты и мама', 'Брат и папа'], ORDER = [[0, 'Ты', 'мама'], [1, 'Брат', 'папа'], [0, 'Мама', 'ты'], [1, 'Папа', 'брат'], [0, 'Ты', 'мама'], [1, 'Брат', 'папа']];
+    const pts = [0, 0]; let turn = 0, w = 0;
+    const score = () => `<div class="score2"><div class="${turn < ORDER.length && ORDER[turn][0] === 0 ? 'turn' : ''}">${TEAM[0]}<b>${pts[0]}</b></div><div class="${turn < ORDER.length && ORDER[turn][0] === 1 ? 'turn' : ''}">${TEAM[1]}<b>${pts[1]}</b></div></div>`;
+    const intro = () => {
+      fam('fam', 'Вид спорта 6 · Вся семья', `<h2>Эстафета слов</h2><p>Финал! Две команды: <b>ты и мама</b> против <b>брата и папы</b>.</p>
+        <p>Один видит слово и объясняет его напарнику. <b>Нельзя</b> называть само слово и однокоренные: для «снеговика» нельзя сказать «снег». Показывать руками тоже нельзя.</p>
+        <p>На каждый забег — <b>60 секунд</b>. Угадано — балл. Всего 6 забегов.</p><button id="b">Команды готовы</button>`);
+      $("#b").onclick = ready;
+    };
+    const ready = () => {
+      const [, a, b] = ORDER[turn];
+      fam('fam', `Забег ${turn + 1} из ${ORDER.length}`, `${score()}<p class="center">Телефон берёт:</p><div class="who">${a}</div><p class="center">Объясняет, а угадывает — <b>${b}</b>.<br>Соперники следят за правилами.</p><button id="b">Старт!</button>`);
+      $("#b").onclick = run;
+    };
+    const run = () => {
+      let got = 0;
+      fam('fam', `Забег ${turn + 1} из ${ORDER.length}`, `<div class="timer" id="t"></div><div class="bigword" id="w"></div>
+        <div class="row"><button class="okb" id="y">Угадано!</button><button class="light" id="n">Пропустить</button></div><p class="hint center" id="g">Угадано: 0</p>`);
+      const show = () => { $("#w").textContent = WORDS[w % WORDS.length]; };
+      $("#y").onclick = () => { got++; w++; $("#g").textContent = `Угадано: ${got}`; show(); };
+      $("#n").onclick = () => { w++; show(); };
+      show();
+      clock(60, () => {
+        const last = WORDS[w % WORDS.length]; w++;
+        const fin = d => { pts[ORDER[turn][0]] += got + d; turn++; turn < ORDER.length ? ready() : end(); };
+        fam('fam', 'Время!', `<div class="big-emoji">⏱️</div><p class="center">Угадано слов: <b>${got}</b></p><p class="center">Последнее слово — <b>${last}</b>. Успели угадать до сигнала?</p>
+          <div class="row"><button class="okb" id="y">Да, +1</button><button class="light" id="n">Нет</button></div>`);
+        $("#y").onclick = () => fin(1); $("#n").onclick = () => fin(0);
+      });
+    };
+    const end = () => {
+      const [a, b] = pts;
+      fam('fam', 'Вся семья', `<div class="big-emoji">🏆</div><h2 class="center">${a === b ? 'Дружеская ничья!' : `Победили: ${(a > b ? TEAM[0] : TEAM[1]).toLowerCase()}!`}</h2>${score()}
+        <p class="center">Встаньте в ряд — начинается награждение:</p><div class="medals"><p>🥇 <b>Ты</b> — за ум и смелость на всех шести стартах</p><p>🥇 <b>Мама</b> — за синхронность и чутьё</p><p>🥇 <b>Папа</b> — за меткость и приседания</p><p>🥇 <b>Брат</b> — за скорость мысли</p></div>
+        <button id="b">За паролем!</button>`);
+      $("#b").onclick = next;
+    };
+    intro();
+  },
+
+  done() {
+    card.className = "card final";
+    card.innerHTML = `
+      <div class="big-emoji">🥇🏔️🎆</div>
+      <h1>Игры окончены!</h1>
+      <p>Все шесть видов спорта пройдены. Семейной сборной вручается главная награда — и пароль дня:</p>
+      <div class="password">${PASSWORD}</div>
+      <p><b>Скажи пароль маме — и наградите друг друга аплодисментами!</b></p>
+      <button class="ghost" id="again">Пройти заново</button>`;
+    $("#again").onclick = () => go(0);
+    confetti();
+  }
+};
+
+function render() {
+  if (cleanup) { cleanup(); cleanup = null; }
+  progress();
+  if (STEPS[step] !== "done") card.className = "card";
+  document.onkeydown = null;
+  VIEWS[STEPS[step]]();
+}
+function confetti() {
+  const box = document.getElementById("confetti"), colors = ["#1d62a8", "#f4b740", "#e8455a", "#2fbf71", "#ffffff"];
+  box.innerHTML = Array.from({ length: 80 }, () => {
+    const l = Math.random() * 100, d = 2.5 + Math.random() * 2.5, del = Math.random() * 1.5, c = colors[Math.floor(Math.random() * colors.length)];
+    return `<i style="left:${l}%;background:${c};animation-duration:${d}s;animation-delay:${del}s"></i>`;
+  }).join("");
+}
+(function snow() {
+  document.getElementById("snow").innerHTML = Array.from({ length: 20 }, () => {
+    const l = Math.random() * 100, d = 8 + Math.random() * 10, del = -Math.random() * 18, s = 10 + Math.random() * 12;
+    return `<i style="left:${l}%;font-size:${s}px;animation-duration:${d}s;animation-delay:${del}s">❄</i>`;
+  }).join("");
+})();
+render();
+</script>
+</body>
+</html>
