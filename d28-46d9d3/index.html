@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Капсула времени</title>
+<style>
+  :root {
+    --bg: #0e2a25; --bg2: #2f6b4f; --card: #f6fbff; --ink: #1f2a37; --muted: #5d6b7a;
+    --accent: #2f9e6b; --gold: #f4b740; --ok: #2f9e6b; --bad: #d9475a; --line: #d6e4ef;
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: radial-gradient(circle at 80% 0%, var(--bg2), var(--bg) 70%);
+    background-attachment: fixed; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px; line-height: 1.45; padding: 20px 16px 40px;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .snow i { position: absolute; top: -10px; color: #fff; opacity: .7; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; }
+  .progress { display: flex; gap: 6px; margin: 0 0 14px; }
+  .progress span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); }
+  .progress span.done { background: var(--gold); }
+  .card { background: var(--card); border-radius: 18px; padding: 22px 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .tag { display: inline-block; font-size: 14px; font-weight: 700; color: #fff; background: var(--accent); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; }
+  h2 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  .big-emoji { font-size: 54px; text-align: center; margin: 4px 0 8px; }
+  .time { display: inline-block; font-size: 14px; color: var(--muted); background: #eef3f8; border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+  button {
+    font: inherit; border: 0; border-radius: 12px; padding: 14px 16px; cursor: pointer;
+    background: var(--accent); color: #fff; font-weight: 700; width: 100%; touch-action: manipulation;
+  }
+  button:disabled { opacity: .45; }
+  button.light { background: #fff; color: var(--ink); border: 2px solid var(--line); font-weight: 600; }
+  button.ghost { background: transparent; color: var(--muted); font-weight: 500; padding: 8px; margin-top: 6px; }
+  .row { display: flex; gap: 8px; }
+  .msg { min-height: 1.4em; font-size: 16px; margin: 8px 0 0; }
+  .msg.bad { color: var(--bad); } .msg.good { color: var(--ok); font-weight: 700; }
+  .hint { font-size: 15px; color: var(--muted); }
+  .hintbox { background: #fff4d6; border: 2px dashed var(--gold); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; font-size: 16px; }
+  input[type=text] { font: inherit; width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); font-size: 22px; text-align: center; margin: 4px 0 10px; }
+  input[type=text]:focus { outline: none; border-color: var(--gold); }
+
+  #forward { margin-top:10px; scroll-margin-bottom:16px; } #m { scroll-margin-bottom:16px; }
+  .rebus { text-align:center; font-size:46px; font-weight:800; letter-spacing:.04em; margin:8px 0 4px; }
+  .rebus .n, .example .n { color:#c77f0a; }
+  .rbcount { text-align:center; font-weight:700; color:var(--muted); margin:0 0 2px; font-size:15px; }
+  .example { background:#eef7f1; border-radius:12px; padding:10px 12px; font-size:16px; margin:0 0 12px; }
+  .labels { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:8px 0; }
+  .labels span { background:#d6f5e3; border-radius:999px; padding:4px 12px; font-size:15px; font-weight:700; }
+  .tri { display:block; width:100%; max-width:300px; margin:8px auto; }
+  .tree { display:block; width:100%; max-width:160px; margin:8px auto; }
+  .days table { width:100%; border-collapse:collapse; font-size:15px; margin:10px 0 0; }
+  .days td, .days th { padding:4px 8px; text-align:center; border-bottom:1px solid var(--line); }
+  .days tr.win td { background:#d6f5e3; font-weight:800; }
+
+  .final h1 { text-align: center; color: var(--accent); }
+  .final p { text-align: center; }
+  .password { font-size: 28px; font-weight: 800; letter-spacing: .08em; text-align: center; color: var(--ink); background: #fff4d6; border: 2px dashed var(--gold); border-radius: 14px; padding: 14px; margin: 10px 0 14px; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: drop linear forwards; }
+  @keyframes drop { to { transform: translateY(115vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow, .confetti { display: none; } }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="card" id="card"></div>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+const PASSWORD = "КАПСУЛА ВРЕМЕНИ";
+const STEPS = ["intro", "rebus", "triangles", "snail", "done"];
+const KEY = "time-capsule-28-12";
+let step = 0;
+try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 0 && v < STEPS.length) step = v; } catch (e) {}
+const card = document.getElementById("card");
+const $ = s => card.querySelector(s);
+function save() { try { localStorage.setItem(KEY, String(step)); } catch (e) {} }
+function go(n) { step = n; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+const next = () => go(step + 1);
+function progress() {
+  document.getElementById("progress").innerHTML = STEPS.slice(1).map((s, k) => `<span class="${step >= k + 1 ? "done" : ""}"></span>`).join("");
+}
+function say(text, good) { const m = $("#m"); m.className = "msg " + (good ? "good" : "bad"); m.textContent = text; }
+// Подсказки: st = { n: 0 } хранит, сколько уже открыто, — так они не пропадают при перерисовке.
+function hints(list, st = { n: 0 }) {
+  const btn = $("#hint"), box = $("#hints");
+  const show = () => { box.innerHTML = list.slice(0, st.n).map(h => `<div class="hintbox">${h}</div>`).join(""); btn.style.display = st.n >= list.length ? "none" : ""; };
+  btn.onclick = () => { if (st.n < list.length) st.n++; show(); };
+  show();
+}
+
+let cleanup = null;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function task(number, title, body, tipList) {
+  card.innerHTML = `<span class="tag">Испытание ${number} из ${STEPS.length - 2}</span><h2>${title}</h2>${body}
+    <p class="msg" id="m" role="status"></p><button id="forward" hidden>Дальше</button>
+    <button class="ghost" id="hint">Подсказка</button><div id="hints"></div>`;
+  hints(tipList);
+  $("#forward").onclick = next;
+}
+function solved(message) {
+  say(message, true);
+  card.querySelectorAll(".lock").forEach(el => el.hidden = true);
+  $("#hint").hidden = true;
+  $("#hints").hidden = true;
+  $("#forward").hidden = false;
+}
+const clearMsg = () => { $("#m").textContent = ''; };
+// Сообщение или кнопка «Дальше» могут оказаться ниже края экрана — подкручиваем к ним.
+card.addEventListener('click', () => {
+  const m = $("#m"), f = $("#forward");
+  if (m && m.textContent) (f && !f.hidden ? f : m).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
+
+const VIEWS = {
+
+  intro() {
+    card.innerHTML = `<div class="big-emoji">📦✨</div><span class="time">28 декабря · 5–8 минут</span>
+      <h1>Капсула времени</h1>
+      <p>До Нового года 4 дня! Эльфы закрывают капсулу времени — коробку с воспоминаниями об этом годе. Её откроют ровно через год.</p>
+      <p>Чтобы запечатать капсулу, пройди три испытания и получи пароль дня.</p>
+      <button id="start">Запечатать капсулу</button>`;
+    $("#start").onclick = next;
+  },
+  rebus() {
+    task(1, 'Зашифрованные ярлыки', `<p>Эльф перепутал ярлыки на коробках с воспоминаниями. В каждом ярлыке спрятано слово: <b>число нужно прочитать словом</b>.</p>
+      <div class="example">Например: И<b class="n">100</b>РИЯ → И + СТО + РИЯ = <b>ИСТОРИЯ</b></div>
+      <p class="rbcount" id="rbcount"></p>
+      <div class="rebus" id="rebus"></div>
+      <div class="labels" id="labels"></div>
+      <div class="lock"><input type="text" id="ans" placeholder="Какое слово?" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button id="check">Проверить</button></div>`, []);
+    const R = [
+      { parts: [['n', '100'], ['t', 'Л']], ans: 'СТОЛ', emoji: '🍽️', note: 'с новогодними рецептами',
+        tips: ['Число 100 читается как «СТО». Соедини его с буквой Л.', 'СТО + Л = ?', 'Ответ: СТОЛ.'] },
+      { parts: [['n', '7'], ['t', 'Я']], ans: 'СЕМЬЯ', emoji: '📸', note: 'с семейными фото',
+        tips: ['Число 7 читается как «СЕМЬ». Соедини его с буквой Я.', 'СЕМЬ + Я = ?', 'Ответ: СЕМЬЯ.'] },
+      { parts: [['n', '40'], ['t', 'А']], ans: 'СОРОКА', emoji: '🐦', note: 'с перьями и шишками',
+        tips: ['Число 40 читается как «СОРОК». Соедини его с буквой А.', 'СОРОК + А = ?', 'Ответ: СОРОКА.'] },
+      { parts: [['t', 'ПО'], ['n', '2'], ['t', 'Л']], ans: 'ПОДВАЛ', emoji: '📦', note: 'со старыми игрушками',
+        tips: ['Число 2 читается как «ДВА». Вставь его между ПО и Л.', 'ПО + ДВА + Л = ?', 'Ответ: ПОДВАЛ.'] }
+    ];
+    let k = 0, busy = false, done = false;
+    const labels = [];
+    function draw() {
+      const q = R[k];
+      hints(q.tips);
+      $("#rbcount").textContent = `Ярлык ${k + 1} из ${R.length}`;
+      $("#rebus").innerHTML = q.parts.map(([t, s]) => t === 'n' ? `<span class="n">${s}</span>` : s).join('');
+      $("#labels").innerHTML = labels.map(l => `<span>${l}</span>`).join('');
+      $("#ans").value = ''; $("#ans").disabled = false; $("#check").disabled = false;
+    }
+    function check() {
+      if (busy || done) return;
+      const q = R[k], v = $("#ans").value.trim().toUpperCase().replace(/Ё/g, 'Е');
+      if (!v) { say('Сначала напиши слово.', false); return; }
+      if (v !== q.ans) { say('Не то слово. Попробуй ещё или загляни в подсказку.', false); return; }
+      labels.push(`${q.emoji} ${q.ans}`);
+      $("#labels").innerHTML = labels.map(l => `<span>${l}</span>`).join('');
+      say(`Верно! «${q.ans}» — на коробку ${q.note}.`, true);
+      if (k === R.length - 1) { done = true; solved('Все четыре ярлыка на местах!'); return; }
+      busy = true; $("#ans").disabled = true; $("#check").disabled = true;
+      const timer = setTimeout(() => { k++; busy = false; clearMsg(); draw(); }, 1400);
+      cleanup = () => clearTimeout(timer);
+    }
+    $("#check").onclick = check;
+    document.onkeydown = e => { if (e.key === 'Enter') check(); };
+    draw();
+  },
+  triangles() {
+    task(2, 'Снежинка из треугольников', `<p>На крышке капсулы эльф нарисовал снежинку. <b>Сколько всего треугольников</b> в рисунке? Считай и маленькие, и большие!</p>
+      <svg class="tri" viewBox="0 0 300 262" aria-label="большой треугольник, разделённый линиями">
+        <path d="M150 12 L22 250 L278 250 Z" fill="#eaf6ef"/>
+        <g stroke="#2f9e6b" stroke-width="3" stroke-linecap="round" fill="none">
+          <path d="M150 12 L22 250 L278 250 Z"/>
+          <path d="M150 12 L106 250"/><path d="M150 12 L194 250"/>
+          <path d="M86 131 L214 131"/>
+        </g>
+      </svg>
+      <div class="lock"><input type="text" id="ans" inputmode="numeric" placeholder="Сколько треугольников?">
+      <button id="check">Проверить</button></div>
+      <div id="breakdown" hidden></div>`,
+      ['Считай по порядку: сначала маленькие треугольники в верхней половине, потом большие — с основанием на самой нижней линии.',
+       'Из верхней вершины выходят 4 линии. Любые две из них вместе со средней линией дают маленький треугольник, а вместе с нижней — большой.',
+       'Ответ: 12. Маленьких сверху — 6, больших с нижним основанием — 6.']);
+    let done = false;
+    function check() {
+      if (done) return;
+      const v = parseInt($("#ans").value.trim(), 10);
+      if (isNaN(v)) { say('Напиши число.', false); return; }
+      if (v === 12) {
+        done = true;
+        $("#breakdown").hidden = false;
+        $("#breakdown").innerHTML = '<div class="hintbox">6 маленьких сверху (основание — на средней линии) + 6 больших (основание — на нижней линии) = <b>12</b>.</div>';
+        solved('Верно! Ты посчитал все 12 треугольников.');
+        return;
+      }
+      say(v < 12 ? 'Маловато! Кроме маленьких есть большие — из нескольких кусочков.' : 'Многовато! Проверь, не посчитан ли какой-то треугольник дважды.', false);
+    }
+    $("#check").onclick = check;
+    document.onkeydown = e => { if (e.key === 'Enter') check(); };
+  },
+  snail() {
+    task(3, 'Улитка на ёлке', `<p>Последнее письмо года улитка несёт на верхушку ёлки — к звезде. Ёлка высотой <b>10 метров</b>. За день улитка поднимается на <b>3 метра</b>, а за ночь соскальзывает на <b>2 метра</b>.</p>
+      <svg class="tree" viewBox="0 0 148 170" aria-label="ёлка высотой 10 метров, улитка внизу">
+        <text x="60" y="18" text-anchor="middle" font-size="20">⭐</text>
+        <g fill="#2f9e6b">
+          <path d="M60 26 L38 64 L82 64 Z"/><path d="M60 50 L32 98 L88 98 Z"/><path d="M60 78 L26 134 L94 134 Z"/>
+        </g>
+        <rect x="54" y="134" width="12" height="16" fill="#8b5a2b"/>
+        <line x1="106" y1="28" x2="106" y2="150" stroke="#5d6b7a" stroke-width="2" stroke-dasharray="4 4"/>
+        <text x="112" y="92" font-size="14" fill="#5d6b7a">10 м</text>
+        <text id="snail" x="16" y="160" font-size="22">🐌</text>
+      </svg>
+      <p><b>На какой день</b> улитка доберётся до звезды?</p>
+      <div class="lock"><input type="text" id="ans" inputmode="numeric" placeholder="Номер дня">
+      <button id="check">Проверить</button></div>
+      <div id="days" hidden></div>`,
+      ['За сутки улитка поднимается на 1 метр: 3 − 2 = 1. Но в последний день она уже не соскальзывает!',
+       'Где улитка просыпается? Утро 1-го дня — 0 м, 2-го — 1 м, 3-го — 2 м… Каждое утро на 1 метр выше.',
+       'Ответ: на 8-й день. Утром она на 7 м, за день +3 м = 10 м — звезда! Ночью соскальзывать уже некуда.']);
+    let done = false;
+    function check() {
+      if (done) return;
+      const v = parseInt($("#ans").value.trim(), 10);
+      if (isNaN(v)) { say('Напиши номер дня числом.', false); return; }
+      if (v === 8) {
+        done = true;
+        const s = $("#snail"); s.setAttribute('x', '78'); s.setAttribute('y', '30');
+        let h = '<table><tr><th>День</th><th>Утром</th><th>Днём</th></tr>';
+        for (let d = 1; d <= 8; d++) h += `<tr class="${d === 8 ? 'win' : ''}"><td>${d}</td><td>${d - 1} м</td><td>${d === 8 ? '10 м ⭐' : (d + 2) + ' м'}</td></tr>`;
+        $("#days").hidden = false;
+        $("#days").innerHTML = `<div class="days">${h}</table></div>`;
+        solved('На 8-й день! Письмо доставлено на звезду.');
+        return;
+      }
+      say(v === 10 ? 'Это ловушка! 10 дней получилось бы, если бы улитка соскальзывала и в последний день. Но она уже долезла!' : 'Пока нет. Загляни в подсказку.', false);
+    }
+    $("#check").onclick = check;
+    document.onkeydown = e => { if (e.key === 'Enter') check(); };
+  },
+
+  done() {
+    card.className = "card final";
+    card.innerHTML = `
+      <div class="big-emoji">📦✨</div>
+      <h1>Капсула запечатана!</h1>
+      <p>Ярлыки на месте, снежинка посчитана, письмо — на звезде. Капсула времени запечатана — её откроют ровно через год. А вот и пароль дня:</p>
+      <div class="password">${PASSWORD}</div>
+      <p><b>Скажи пароль маме или папе!</b></p>
+      <button class="ghost" id="again">Пройти заново</button>`;
+    $("#again").onclick = () => go(0);
+    confetti();
+  }
+};
+
+function render() {
+  if (cleanup) { cleanup(); cleanup = null; }
+  progress();
+  if (STEPS[step] !== "done") card.className = "card";
+  document.onkeydown = null;
+  VIEWS[STEPS[step]]();
+}
+function confetti() {
+  const box = document.getElementById("confetti"), colors = ["#2f9e6b", "#f4b740", "#e8455a", "#2fbf71", "#ffffff"];
+  box.innerHTML = Array.from({ length: 80 }, () => {
+    const l = Math.random() * 100, d = 2.5 + Math.random() * 2.5, del = Math.random() * 1.5, c = colors[Math.floor(Math.random() * colors.length)];
+    return `<i style="left:${l}%;background:${c};animation-duration:${d}s;animation-delay:${del}s"></i>`;
+  }).join("");
+}
+(function snow() {
+  document.getElementById("snow").innerHTML = Array.from({ length: 20 }, () => {
+    const l = Math.random() * 100, d = 8 + Math.random() * 10, del = -Math.random() * 18, s = 10 + Math.random() * 12;
+    return `<i style="left:${l}%;font-size:${s}px;animation-duration:${d}s;animation-delay:${del}s">❄</i>`;
+  }).join("");
+})();
+render();
+</script>
+</body>
+</html>
