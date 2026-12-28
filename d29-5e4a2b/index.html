@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Сигнал из космоса</title>
+<style>
+  :root {
+    --bg: #0a0f2c; --bg2: #33307a; --card: #f6fbff; --ink: #1f2a37; --muted: #5d6b7a;
+    --accent: #4a55c8; --gold: #f4b740; --ok: #2f9e6b; --bad: #d9475a; --line: #d6e4ef;
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: radial-gradient(circle at 80% 0%, var(--bg2), var(--bg) 70%);
+    background-attachment: fixed; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px; line-height: 1.45; padding: 20px 16px 40px;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .snow i { position: absolute; top: -10px; color: #fff; opacity: .7; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; }
+  .progress { display: flex; gap: 6px; margin: 0 0 14px; }
+  .progress span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); }
+  .progress span.done { background: var(--gold); }
+  .card { background: var(--card); border-radius: 18px; padding: 22px 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .tag { display: inline-block; font-size: 14px; font-weight: 700; color: #fff; background: var(--accent); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; }
+  h2 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  .big-emoji { font-size: 54px; text-align: center; margin: 4px 0 8px; }
+  .time { display: inline-block; font-size: 14px; color: var(--muted); background: #eef3f8; border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+  button {
+    font: inherit; border: 0; border-radius: 12px; padding: 14px 16px; cursor: pointer;
+    background: var(--accent); color: #fff; font-weight: 700; width: 100%; touch-action: manipulation;
+  }
+  button:disabled { opacity: .45; }
+  button.light { background: #fff; color: var(--ink); border: 2px solid var(--line); font-weight: 600; }
+  button.ghost { background: transparent; color: var(--muted); font-weight: 500; padding: 8px; margin-top: 6px; }
+  .row { display: flex; gap: 8px; }
+  .msg { min-height: 1.4em; font-size: 16px; margin: 8px 0 0; }
+  .msg.bad { color: var(--bad); } .msg.good { color: var(--ok); font-weight: 700; }
+  .hint { font-size: 15px; color: var(--muted); }
+  .hintbox { background: #fff4d6; border: 2px dashed var(--gold); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; font-size: 16px; }
+  input[type=text] { font: inherit; width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); font-size: 22px; text-align: center; margin: 4px 0 10px; }
+  input[type=text]:focus { outline: none; border-color: var(--gold); }
+
+  #forward { margin-top:12px; } #forward, #m { scroll-margin-bottom:16px; }
+  .lead { color:var(--muted); font-size:16px; }
+  .lvl { text-align:center; font-weight:700; font-size:15px; color:var(--muted); margin:0 0 4px; }
+  .small { font-size:15px; color:var(--muted); }
+  .center { text-align:center; }
+  .sig { background:#0d1333; color:#8f9be8; border-radius:14px; padding:12px; margin:12px 0 0; font-size:15px; }
+  .sig b { display:block; color:#fff; margin-bottom:6px; }
+  .sig span { display:inline-block; border:1px dashed #56609f; border-radius:8px; padding:2px 7px; margin:2px 1px; }
+  .sig span.on { border:1px solid #f4b740; color:#ffe2a0; font-weight:700; } .sig span.new { background:#f4b740; color:#1f2a37; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+  .speed { background:#0d1333; color:#fff; border-radius:16px; padding:12px; text-align:center; margin:8px 0; }
+  .speed .v { font-size:54px; font-weight:800; line-height:1.1; } .speed small { color:#aab4ee; font-size:15px; }
+  .fuel { display:flex; gap:6px; justify-content:center; margin-top:8px; } .fuel i { width:26px; height:12px; border-radius:6px; background:#33407f; } .fuel i.on { background:#f4b740; }
+  .trail { min-height:26px; text-align:center; font-weight:700; font-size:16px; margin:4px 0; }
+  .ops { display:flex; gap:8px; } .ops button { font-size:24px; padding:14px 4px; }
+  .crowd { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin:8px 0; }
+  .crowd button { padding:3px; background:#fff; border:3px solid var(--line); border-radius:12px; }
+  .crowd button.sel { border-color:var(--gold); background:#fff4d6; } .crowd button.ok { border-color:var(--ok); background:#d6f5e3; }
+  .crowd svg, .mx svg, .mo svg { display:block; width:100%; }
+  .mx { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; max-width:252px; margin:8px auto 14px; }
+  .mx div { background:#fff; border:2px solid var(--line); border-radius:10px; aspect-ratio:1; padding:5px; display:grid; place-items:center; font-size:34px; font-weight:800; color:var(--accent); }
+  .mx div.q { border:3px dashed var(--gold); background:#fff4d6; }
+  .mo { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; max-width:252px; margin:0 auto; } .mo button { background:#fff; border:2px solid var(--line); border-radius:10px; padding:4px 16px; }
+  .bag { display:flex; flex-wrap:wrap; gap:3px; justify-content:center; background:#0d1333; border-radius:14px; padding:10px 8px; margin:8px 0; min-height:50px; }
+  .sock { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:8px 8px 12px 4px; color:#fff; font-size:14px; font-weight:800; }
+  .s0 { background:#d9475a; } .s1 { background:#2f73d0; } .s2 { background:#258455; }
+  .stepper { display:grid; grid-template-columns:64px 1fr 64px; gap:8px; align-items:center; margin:8px 0; } .stepper button { font-size:26px; padding:10px 0; } .stepper div { font-size:44px; font-weight:800; text-align:center; line-height:1.1; }
+  canvas { display:block; width:100%; border-radius:16px; background:#0d1333; touch-action:none; margin:8px 0; }
+  .tree { display:block; width:100%; margin:4px 0 8px; touch-action:manipulation; } .tree g[data-s] { cursor:pointer; }
+  .names { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 8px; } .names button { width:auto; flex:1 1 56px; padding:9px 4px; font-size:16px; background:#fff; color:var(--ink); border:2px solid var(--line); }
+  .names.m button { border-radius:8px; border-color:#7f93e0; } .names.f button { border-radius:999px; border-color:#e59ab8; } .names button.used { opacity:.4; }
+  .clues { list-style:none; margin:0 0 8px; padding:0; counter-reset:c; } .clues li { counter-increment:c; position:relative; background:#eceffb; border-radius:10px; padding:7px 10px 7px 38px; margin-bottom:5px; font-size:16px; cursor:pointer; }
+  .clues li::before { content:counter(c); position:absolute; left:9px; top:7px; width:21px; height:21px; line-height:21px; text-align:center; background:var(--accent); color:#fff; border-radius:50%; font-size:13px; font-weight:700; }
+  .clues li.off { opacity:.45; } .clues li.err { background:#fde3e6; opacity:1; }
+  .iso { display:block; width:100%; max-width:276px; margin:0 auto; }
+  .views { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:4px 0 8px; } .views > div { background:#fff; border:2px solid var(--line); border-radius:12px; padding:6px; text-align:center; font-size:14px; font-weight:700; }
+  .views > div.ok { border-color:var(--ok); background:#e4f8ec; } .views svg { width:41%; margin:2px 4%; } .views small { display:flex; justify-content:space-around; font-weight:500; color:var(--muted); font-size:12px; }
+  .plan { display:grid; grid-template-columns:repeat(3,54px) 74px; gap:5px; justify-content:center; align-items:center; margin:6px 0; } .plan button { height:46px; padding:0; font-size:22px; background:#fff4d6; color:var(--ink); border:2px solid var(--gold); }
+  .plan button:disabled { background:#e3e7f0; border-color:#e3e7f0; opacity:1; color:transparent; } .plan span { font-size:13px; line-height:1.15; font-weight:700; color:#b0532f; } .plan .fr { grid-column:1 / 4; text-align:center; color:#3b47ad; }
+  .ph { display:flex; flex-wrap:wrap; align-items:center; gap:3px; } .ph + .ru { font-size:16px; margin:1px 0 9px; font-weight:600; }
+  .gl { width:42px; height:42px; padding:4px; background:#0d1333; border-radius:10px; border:3px solid #0d1333; } .gl svg { display:block; width:100%; height:100%; } .gl.hi { border-color:var(--gold); background:#4a3c10; }
+  .book { background:#eceffb; border-radius:14px; padding:10px 10px 2px; margin:8px 0; }
+  .line { display:flex; flex-wrap:wrap; gap:3px; min-height:54px; background:#fff; border:2px dashed var(--accent); border-radius:12px; padding:4px; margin:8px 0; align-items:center; }
+  .keys { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin:6px 0 10px; } .keys .gl { width:52px; height:46px; }
+  .opts button { margin-top:6px; padding:11px; }
+  .land { display:block; width:100%; margin:8px auto; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+  .hex { display:block; width:calc(100% + 20px); margin:6px -10px; touch-action:manipulation; user-select:none; -webkit-user-select:none; } .hex g { cursor:pointer; }
+
+  .final h1 { text-align: center; color: var(--accent); }
+  .final p { text-align: center; }
+  .password { font-size: 28px; font-weight: 800; letter-spacing: .08em; text-align: center; color: var(--ink); background: #fff4d6; border: 2px dashed var(--gold); border-radius: 14px; padding: 14px; margin: 10px 0 14px; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: drop linear forwards; }
+  @keyframes drop { to { transform: translateY(115vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow, .confetti { display: none; } }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="card" id="card"></div>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+const PASSWORD = "КОСМИЧЕСКИЙ ДРУГ";
+const STEPS = ["intro", "speed", "twins", "matrix", "socks", "meteors", "family", "cubes", "words", "land", "chase", "done"];
+const KEY = "space-signal-29-12";
+let step = 0;
+try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 0 && v < STEPS.length) step = v; } catch (e) {}
+const card = document.getElementById("card");
+const $ = s => card.querySelector(s);
+function save() { try { localStorage.setItem(KEY, String(step)); } catch (e) {} }
+function go(n) { step = n; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+const next = () => go(step + 1);
+function progress() {
+  document.getElementById("progress").innerHTML = STEPS.slice(1).map((s, k) => `<span class="${step >= k + 1 ? "done" : ""}"></span>`).join("");
+}
+function say(text, good) { const m = $("#m"); m.className = "msg " + (good ? "good" : "bad"); m.textContent = text; }
+// Подсказки: st = { n: 0 } хранит, сколько уже открыто, — так они не пропадают при перерисовке.
+function hints(list, st = { n: 0 }) {
+  const btn = $("#hint"), box = $("#hints");
+  const show = () => { box.innerHTML = list.slice(0, st.n).map(h => `<div class="hintbox">${h}</div>`).join(""); btn.style.display = st.n >= list.length ? "none" : ""; };
+  btn.onclick = () => { if (st.n < list.length) st.n++; show(); };
+  show();
+}
+
+let cleanup = null;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const D = {"speed":[{"ops":[["+",3],["*",2]],"start":1,"goal":14,"n":3},{"ops":[["*",3],["-",4]],"start":2,"goal":38,"n":5},{"ops":[["*",2],["+",7],["-",3]],"start":3,"goal":75,"n":5}],"twins":[[[1,2,1,2,2,1],[0,2,0,1,1,0],[3,2,0,2,0,0],[0,1,0,1,1,1],[2,0,0,0,1,0],[3,2,0,0,2,0],[3,1,2,2,1,0],[1,2,2,0,1,1],[2,2,1,2,1,1],[3,2,0,2,0,0],[1,1,2,0,1,0],[2,2,2,2,0,0]],[[0,0,2,2,0,0],[1,2,0,2,1,0],[1,2,0,1,0,0],[0,0,2,1,2,1],[0,2,1,2,1,1],[0,0,0,2,1,0],[0,2,0,0,1,0],[1,1,2,2,0,0],[1,1,2,2,2,1],[1,2,1,1,0,0],[0,2,0,2,1,0],[1,0,0,1,0,0],[0,2,2,0,1,0],[0,2,0,1,1,0],[0,2,0,0,2,0],[0,1,1,0,0,0],[0,2,0,0,1,0],[0,2,2,1,0,1],[1,1,2,1,1,1],[0,0,0,2,1,1]]],"matrix":[{"kind":"count","cells":[[0,1],[0,2],[0,3],[1,1],[1,2],[1,3],[2,1],[2,2]],"opts":[[2,2],[1,3],[2,3],[0,3],[2,1],[1,2]],"ok":2},{"kind":"turn","cells":[[0,0,1],[0,1,0],[0,2,1],[1,2,0],[1,3,1],[1,0,0],[2,1,1],[2,2,0]],"opts":[[2,3,0],[2,1,1],[2,0,1],[2,2,1],[2,3,1],[2,0,0]],"ok":4},{"kind":"xor","cells":["VHO","H","VO","DE","EO","DO","VDO","VHO"],"opts":["VO","VHDO","D","HDO","H","HD"],"ok":5}],"socks":{"have":[8,5,3],"ans":[4,7,14]},"family":{"G1":"Норд","G2":"Ула","A2":"Тук","A1":"Ида","B1":"Зорк","B2":"Вея","C1":"Пик","C2":"Лима","D1":"Бим"},"cubes":[{"front":[1,3,2],"right":[3,2,1],"mask":[0,1,1,0,0,1,1,1,0]},{"front":[3,2,2],"right":[1,3,2],"total":8},{"front":[3,2,2],"right":[1,3,2],"total":16}],"words":{"ex":[[[2,4,0],"Кот видит звезду"],[[0,4,1],"Друг видит кота"],[[2,6,5,1],"Друг ищет большую звезду"],[[8,2,4,0,7],"Маленький кот видит звёзды"],[[1,5,3],"Корабль ищет друга"]],"q1":[3,5,0],"opts":["Корабль ищет кота","Кот видит корабль","Кот ищет корабль","Друг ищет корабль"],"ok":2,"q2":["Большой кот ищет друга",[1,5,0,6]],"q3":["Маленький друг ищет большие корабли",[8,3,6,5,1,7]]},"land":[{"n":5,"nums":[[2,1,8],[0,3,6],[2,3,4],[2,4,3],[4,0,4]]},{"n":7,"nums":[[2,1,6],[4,2,5],[1,3,6],[2,6,3],[3,4,6],[6,0,8],[3,6,4],[5,3,3],[5,5,6],[6,2,2]]}],"chase":{"shields":[[1,6],[2,7],[5,1],[3,7],[7,2],[7,1],[6,7],[7,5],[8,5],[0,4],[5,6],[6,4],[2,2],[3,0],[1,2],[4,2],[5,7],[5,8],[0,2],[1,5]],"stages":[[12,3],[14,4],[16,5],[18,6],[20,7]]}};
+// Память квеста: уровень, расстановка и открытые подсказки каждого испытания.
+let S = {};
+try { S = JSON.parse(localStorage.getItem(KEY + '-s')) || {}; } catch (e) {}
+const keep = () => { try { localStorage.setItem(KEY + '-s', JSON.stringify(S)); } catch (e) {} };
+const mem = () => S[STEPS[step]] || (S[STEPS[step]] = { lv: 0 });
+setTimeout(() => document.querySelectorAll('.snow i').forEach(i => { i.textContent = '✦'; }), 0);
+
+// Сигнал: слова фразы и какое слово открывает каждое испытание.
+const SIGNAL = ['Я', 'МАЛЕНЬКИЙ', 'РОБОТ.', 'ПОТЕРЯЛСЯ', 'В КОСМОСЕ.', 'ЗАБЕРИТЕ', 'МЕНЯ', 'ДОМОЙ', 'НА', 'НОВЫЙ ГОД!'];
+const OPENS = [8, 0, 4, 6, 3, 9, 1, 5, 7, 2];
+const signal = n => `<div class="sig"><b>📡 Кусочек сигнала пойман! ${n} из ${SIGNAL.length}</b>${SIGNAL.map((w, i) => { const k = OPENS.indexOf(i); return `<span class="${k < n ? 'on' : ''} ${k === n - 1 ? 'new' : ''}">${k < n ? w : '• • •'}</span>`; }).join(' ')}</div>`;
+
+// Полоска сверху: по отрезку на испытание, жёлтые — уже пройденные.
+progress = () => {
+  document.getElementById("progress").innerHTML = STEPS.slice(1, -1).map((s, k) => `<span class="${step > k + 1 || (step === k + 1 && (S[s] || {}).ok) ? 'done' : ''}"></span>`).join("");
+};
+const clearMsg = () => { const m = $("#m"); if (m) m.textContent = ''; };
+const see = el => el && el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+const tell = (text, good = false) => { say(text, good); see($("#m")); };
+
+// Испытание из одного или нескольких уровней: { body, tips, run(M) }.
+function task(title, lead, levels) {
+  const M = mem(), total = STEPS.length - 2;
+  const head = `<span class="tag">Испытание ${step} из ${total}</span><h2>${title}</h2>`;
+  if (M.ok) {
+    card.innerHTML = head + `<p><b>Это испытание уже пройдено.</b></p>${signal(step)}<button id="forward">Дальше</button>`;
+    $("#forward").onclick = next; return;
+  }
+  const L = levels[M.lv];
+  M.h = M.h || { n: 0 };
+  card.innerHTML = head + `<p class="lead">${lead}</p>${levels.length > 1 ? `<p class="lvl">Уровень ${M.lv + 1} из ${levels.length}</p>` : ''}${L.body}
+    <p class="msg" id="m" role="status"></p><div id="after"></div><button id="forward" hidden>Дальше</button>
+    <button class="ghost" id="hint">Подсказка</button><div id="hints"></div>`;
+  hints(L.tips, M.h);
+  const label = () => { $("#hint").textContent = `Подсказка (${M.h.n} из ${L.tips.length})`; };
+  $("#hint").addEventListener('click', () => { label(); keep(); see($("#hints").lastElementChild); });
+  label();
+  M.last = M.lv === levels.length - 1;
+  L.run(M);
+}
+// Уровень пройден: запоминаем сразу, чтобы закрытая страница ничего не потеряла.
+function win(message, note = '') {
+  const M = mem(), last = M.last;
+  M.lv++; M.b = null; M.h = null; if (last) M.ok = 1;
+  keep(); progress();
+  say(message, true);
+  card.querySelectorAll('.lock').forEach(el => { el.hidden = true; });
+  $("#hint").hidden = $("#hints").hidden = true;
+  $("#after").innerHTML = (note ? `<div class="hintbox">${note}</div>` : '') + (last ? signal(step) : '');
+  const f = $("#forward");
+  f.hidden = false; f.textContent = last ? 'Летим дальше' : 'Следующий уровень';
+  f.onclick = last ? next : () => { render(); window.scrollTo(0, 0); };
+  setTimeout(() => see(f), 60);
+}
+const plural = (n, one, few, many) => { const a = n % 100, b = n % 10; return a > 10 && a < 20 ? many : b === 1 ? one : b > 1 && b < 5 ? few : many; };
+
+// ---------- рисунки ----------
+function alien([col, ant, eye, mouth, belly, feet]) {
+  const C = ['#7ed0a4', '#f3b562', '#a9a4ee', '#f29bb0'][col], K = '#1f2a37';
+  const st = `stroke="${K}" stroke-width="2.5" stroke-linecap="round" fill="none"`;
+  const a = [`<path d="M30 20V7" ${st}/><circle cx="30" cy="6" r="4" fill="${K}"/>`,
+    `<path d="M22 21L15 8M38 21L45 8" ${st}/><circle cx="15" cy="7" r="3.5" fill="${K}"/><circle cx="45" cy="7" r="3.5" fill="${K}"/>`,
+    `<path d="M22 21C20 8 10 6 9 14M38 21C40 8 50 6 51 14" ${st}/>`][ant];
+  const e = x => `<circle cx="${x}" cy="32" r="5" fill="#fff" stroke="${K}" stroke-width="1.5"/><circle cx="${x}" cy="32.5" r="2.2" fill="${K}"/>`;
+  const ey = [[30], [23, 37], [18, 30, 42]][eye].map(e).join('');
+  const mo = [`<path d="M23 42Q30 49 37 42" ${st}/>`, `<circle cx="30" cy="44" r="3.6" fill="${K}"/>`, `<path d="M21 45L25.500 41L30 45L34.500 41L39 45" ${st}/>`][mouth];
+  const be = ['', `<path d="M20 55H40M22 60H38" ${st}/>`, `<circle cx="23" cy="57" r="2.600" fill="${K}"/><circle cx="30" cy="59" r="2.600" fill="${K}"/><circle cx="37" cy="57" r="2.600" fill="${K}"/>`][belly];
+  const fe = (feet ? [18, 30, 42] : [22, 38]).map(x => `<path d="M${x} 62V71h5" ${st}/>`).join('');
+  return `<svg viewBox="0 0 60 75" aria-hidden="true">${fe}${a}<rect x="9" y="19" width="42" height="46" rx="18" fill="${C}" stroke="${K}" stroke-width="2"/>${ey}${mo}${be}</svg>`;
+}
+function cellPic(kind, v) {
+  const A = '#4a55c8', wrap = s => `<svg viewBox="0 0 60 60" aria-hidden="true">${s}</svg>`;
+  if (kind === 'count') {
+    const pos = [[[30, 30]], [[17, 30], [43, 30]], [[30, 16], [16, 43], [44, 43]]][v[1] - 1];
+    return wrap(pos.map(([x, y]) => [`<circle cx="${x}" cy="${y}" r="10" fill="${A}"/>`, `<rect x="${x - 9}" y="${y - 9}" width="18" height="18" fill="${A}"/>`, `<path d="M${x} ${y - 11}L${x + 11} ${y + 9}H${x - 11}Z" fill="${A}"/>`][v[0]]).join(''));
+  }
+  if (kind === 'turn') {
+    const p = ['M30 6L50 28H38V54H22V28H10Z', 'M12 8H26V38H50V52H12Z', 'M18 6H25V10L50 20L25 32V54H18Z'][v[0]];
+    return wrap(`<path d="${p}" transform="rotate(${v[1] * 90} 30 30)" fill="${v[2] ? A : '#fff'}" stroke="${A}" stroke-width="3" stroke-linejoin="round"/>`);
+  }
+  const P = { V: '<path d="M30 5V55"/>', H: '<path d="M5 30H55"/>', D: '<path d="M10 10L50 50"/>', E: '<path d="M50 10L10 50"/>', O: '<circle cx="30" cy="30" r="15"/>' };
+  return wrap(`<g stroke="${A}" stroke-width="4" stroke-linecap="round" fill="none">${[...v].map(k => P[k]).join('')}</g>`);
+}
+// Девять знаков инопланетного письма
+const GLYPH = ['<circle cx="20" cy="20" r="13"/><path d="M20 7V33"/>', '<path d="M20 6L34 32H6Z"/><path d="M13 20H27"/>', '<path d="M8 8H32V32H8Z"/><path d="M8 8L32 32"/>',
+  '<path d="M6 14Q20 34 34 14"/><path d="M20 24V35"/>', '<path d="M6 13Q13 5 20 13T34 13M6 27Q13 19 20 27T34 27"/>', '<path d="M8 32V8L32 32V8"/>',
+  '<path d="M20 5V35M5 20H35M20 5L14 11M20 5L26 11"/>', '<path d="M12 6V34M28 6V34M12 20H28"/>', '<circle cx="11" cy="20" r="5"/><circle cx="29" cy="20" r="5"/><path d="M20 7V33"/>'];
+const glyph = g => `<svg viewBox="0 0 40 40" stroke="#ffe2a0" stroke-width="3.500" fill="none" stroke-linecap="round" stroke-linejoin="round">${GLYPH[g]}</svg>`;
+const NAMES_G = ['круг', 'треугольник', 'квадрат', 'чаша', 'волны', 'зигзаг', 'стрела', 'лесенка', 'очки'];
+const gbtn = (g, extra = '') => `<button class="gl" data-g="${g}" aria-label="${NAMES_G[g]}" ${extra}>${glyph(g)}</button>`;
+
+const VIEWS = {
+
+  intro() {
+    card.innerHTML = `<div class="big-emoji">📡🚀</div><span class="time">29 декабря · 45–60 минут · можно с перерывами</span>
+      <h1>Сигнал из космоса</h1>
+      <p>Ночью антенна поймала странный сигнал. Он пришёл с далёкой планеты, но по дороге рассыпался на <b>10 кусочков</b>.</p>
+      <p>Ты — капитан звездолёта «Искра». Пройди 10 испытаний, собери сигнал и узнай, <b>кто его послал</b>.</p>
+      <p>✏️ Возьми листок и карандаш: пригодятся для расчётов.</p>
+      <p class="small">Время не ограничено, ошибаться можно. Страницу можно закрыть и вернуться: она запомнит, где ты остановился. В каждом испытании есть подсказки.</p>
+      <button id="start">Полетели!</button>`;
+    $("#start").onclick = () => { S = {}; keep(); next(); };
+  },
+
+  speed() {
+    const tips = [
+      ['Попробуй идти не только от начала, но и от конца. 14 — это 7 и ещё раз 7.', 'Последнее нажатие — × 2. Значит, перед ним на экране должно быть 7.', 'Ответ: + 3, + 3, × 2.'],
+      ['Иди от конца. 38 на 3 не делится. Значит, последним было − 4, а перед ним число 42.', '42 — это 14 × 3. А 14 — это 18 − 4.', 'Ответ: × 3, × 3, − 4, × 3, − 4.'],
+      ['Иди от конца. 75 — нечётное число, после × 2 такого не бывает. Попробуй: 75 = 68 + 7.', '68 — это 34 × 2, а 34 — это 17 × 2. Осталось из 3 получить 17 за два нажатия.', 'Ответ: + 7, + 7, × 2, × 2, + 7.']];
+    task('Разгон', 'Чтобы сорваться с орбиты, кораблю нужна точная скорость.', D.speed.map((L, i) => ({
+      tips: tips[i],
+      body: `<p>Получи скорость <b>${L.goal}</b> ровно за <b>${L.n}</b> ${plural(L.n, 'нажатие', 'нажатия', 'нажатий')}. Одну кнопку можно нажимать много раз.</p>
+        <div class="speed"><small>скорость сейчас</small><div class="v" id="v"></div><small>нужно: ${L.goal}</small><div class="fuel" id="fuel"></div></div>
+        <div class="trail" id="trail"></div>
+        <div class="lock"><div class="ops">${L.ops.map((o, k) => `<button data-k="${k}">${({ '+': '+', '-': '−', '*': '×' })[o[0]]} ${o[1]}</button>`).join('')}</div>
+        <div class="two"><button class="light" id="undo">Назад</button><button class="light" id="zero">Сначала</button></div></div>`,
+      run(M) {
+        const t = M.b || (M.b = [L.start]);
+        const draw = () => {
+          $("#v").textContent = t[t.length - 1]; $("#trail").textContent = t.length > 1 ? t.join(' → ') : '';
+          $("#fuel").innerHTML = Array.from({ length: L.n }, (_, k) => `<i class="${k < L.n - t.length + 1 ? 'on' : ''}"></i>`).join('');
+          keep();
+        };
+        card.querySelectorAll('.ops button').forEach(b => b.onclick = () => {
+          if (t.length > L.n) { tell('Нажатия кончились. Нажми «Назад» или «Сначала».'); return; }
+          clearMsg();
+          const [o, a] = L.ops[+b.dataset.k], v = t[t.length - 1], w = o === '+' ? v + a : o === '-' ? v - a : v * a;
+          if (w < 0) { tell('Скорость не может быть меньше нуля.'); return; }
+          t.push(w); draw();
+          if (t.length === L.n + 1) {
+            if (w === L.goal) win(['Есть! Двигатель прогрет.', 'Точно! Летим быстрее.', 'Скорость 75. Прощай, орбита!'][i]);
+            else tell(`Получилось ${w}, а нужно ${L.goal}. Попробуй иначе.`);
+          } else if (w === L.goal) tell(`Число верное, но нажатий должно быть ровно ${L.n}.`);
+        });
+        $("#undo").onclick = () => { if (t.length > 1) t.pop(); clearMsg(); draw(); };
+        $("#zero").onclick = () => { t.length = 1; clearMsg(); draw(); };
+        draw();
+      }
+    })));
+  },
+
+  twins() {
+    const tips = [
+      ['Возьми одного зумзика и сравни его со всеми остальными. Потом следующего. Так никого не пропустишь.', 'Близнецы — розовые.', 'Ответ: 3-й в первом ряду и 2-й в третьем ряду.'],
+      ['Сначала смотри только на глаза, потом на рот, потом на живот.', 'У близнецов один глаз и улыбка.', 'Ответ: 3-й во втором ряду и 1-й в пятом ряду.']];
+    task('Близнецы', 'На первой планете живут зумзики. Сигнал слышали только двое — близнецы.', D.twins.map((A, i) => ({
+      tips: tips[i],
+      body: `<p>Найди <b>двух совершенно одинаковых</b> зумзиков. Нажми на одного, потом на другого.</p>
+        <div class="crowd" id="crowd">${A.map((a, k) => `<button data-k="${k}" aria-label="зумзик ${k + 1}">${alien(a)}</button>`).join('')}</div>`,
+      run() {
+        const NAMES = ['цвет', 'усики', 'глаза', 'рот', 'живот', 'ноги'], bs = [...card.querySelectorAll('.crowd button')];
+        let sel = null, done = false;
+        bs.forEach((b, k) => b.onclick = () => {
+          if (done) return;
+          clearMsg();
+          if (sel === null) { bs.forEach(x => x.classList.remove('sel')); sel = k; b.classList.add('sel'); return; }
+          if (sel === k) { sel = null; b.classList.remove('sel'); return; }
+          b.classList.add('sel');
+          const diff = NAMES.filter((_, j) => A[sel][j] !== A[k][j]);
+          if (!diff.length) { done = true; bs[sel].classList.add('ok'); b.classList.add('ok'); win(i ? 'Они! «Мы слышали: пи-и-ип!» — говорят близнецы.' : 'Верно! Но в толпе есть ещё одна пара.'); }
+          else { sel = null; tell(`Похожи, но не близнецы. Сравни: ${diff[0]}.`); }
+        });
+      }
+    })));
+  },
+
+  matrix() {
+    const tips = [
+      ['Посмотри на строки: чем похожи фигуры в одной строке?', 'В строке одна и та же фигура, а в столбиках растёт количество: 1, 2, 3.', 'Ответ: три треугольника, третий вариант.'],
+      ['Следи за одной фигурой слева направо. Что она делает на каждом шаге?', 'Фигура каждый раз поворачивается на четверть круга по часовой стрелке. И ещё меняется цвет: закрашенная, пустая, закрашенная.', 'Ответ: пятый вариант. Закрашенный флажок смотрит полотном вверх.'],
+      ['Представь, что первую и вторую картинки строки нарисовали на стекле и наложили друг на друга.', 'Линии, которые есть на обеих картинках, исчезают. Остаются те, что были только на одной.', 'Ответ: шестой вариант. Вертикальная линия и круг есть на обеих картинках и исчезли, остались косая и горизонтальная линии.']];
+    task('Дверь с узорами', 'Старая космическая станция закрыта. На двери — узоры, и одного не хватает.', D.matrix.map((L, i) => ({
+      tips: tips[i],
+      body: `<p>Узоры в каждой строке меняются <b>по одному правилу</b>. Какой узор стоит на месте «?»</p>
+        <div class="mx">${L.cells.map(c => `<div>${cellPic(L.kind, c)}</div>`).join('')}<div class="q" id="q">?</div></div>
+        <div class="mo lock">${L.opts.map((o, k) => `<button data-k="${k}" aria-label="вариант ${k + 1}">${cellPic(L.kind, o)}</button>`).join('')}</div>`,
+      run() {
+        card.querySelectorAll('.mo button').forEach(b => b.onclick = () => {
+          const k = +b.dataset.k;
+          if (k !== L.ok) { b.disabled = true; tell('Этот узор не подходит. Проверь правило на первых двух строках.'); return; }
+          $("#q").innerHTML = cellPic(L.kind, L.opts[k]);
+          win(['Щёлк! Первый замок открыт.', 'Щёлк! Второй замок открыт.', 'Дверь открылась!'][i], i === 2 ? 'Правило: одинаковые линии исчезают, разные остаются.' : '');
+        });
+      }
+    })));
+  },
+
+  socks() {
+    const H = D.socks.have, L = ['К', 'С', 'З'], sock = c => `<span class="sock s${c}">${L[c]}</span>`;
+    // Самый невезучий порядок для каждого вопроса
+    const bad = [n => [0, 1, 2].slice(0, n), n => [0, 1, 2, 0, 1, 2].slice(0, n), n => [...Array(8).fill(0), ...Array(5).fill(1)].slice(0, n)];
+    const Q = [
+      ['чтобы среди них <b>наверняка</b> нашлись <b>2 носка одного цвета</b>', 'пары одного цвета нет',
+        ['Представь, что тебе ужасно не везёт: каждый новый носок другого цвета.', 'Цветов всего три. Три носка могут оказаться разными. А четвёртый?', 'Ответ: 4. Три разных, а четвёртый обязательно повторит какой-то цвет.'],
+        'Три носка могут быть разными, но четвёртый точно повторит цвет.'],
+      ['чтобы среди них <b>наверняка</b> нашлись <b>3 носка одного цвета</b>', 'трёх одинаковых нет',
+        ['Снова представь самое большое невезение. Сколько носков можно взять, чтобы трёх одинаковых ещё не было?', 'По два каждого цвета — это 6 носков, и трёх одинаковых нет. А если взять ещё один?', 'Ответ: 7. Шесть носков — это по два каждого цвета, а седьмой станет третьим.'],
+        'По два каждого цвета — 6 носков. Седьмой точно станет третьим.'],
+      ['чтобы среди них <b>наверняка</b> был <b>хотя бы один зелёный</b>', 'зелёного нет',
+        ['Какие носки будут попадаться, если с зелёными совсем не везёт?', 'Сначала могут выйти все красные и все синие. Сколько их вместе?', 'Ответ: 14. Красных и синих вместе 8 + 5 = 13, а следующий точно зелёный.'],
+        '8 красных + 5 синих = 13, и все могут попасться раньше. 14-й точно зелёный.']];
+    task('Тёмный отсек', 'Впереди ледяная планета, нужны тёплые носки. А в отсеке погас свет!', Q.map(([what, no, tips, note], i) => ({
+      tips,
+      body: `<p>В ящике лежат носки: <b>8 красных, 5 синих и 3 зелёных</b>. Ты берёшь их в темноте и цвета не видишь.</p>
+        <p>Какое <b>самое маленькое</b> число носков надо взять, ${what}?</p>
+        <div class="lock"><div class="stepper"><button class="light" id="minus" aria-label="меньше">−</button><div id="n">1</div><button class="light" id="plus" aria-label="больше">+</button></div>
+        <button id="check">Проверить</button>
+        <button class="light" id="try" style="margin-top:8px">🧦 Вытащить наугад</button></div><div class="bag" id="bag" hidden></div>`,
+      run(M) {
+        let n = M.b || 1;
+        const show = () => { $("#n").textContent = n; M.b = n; keep(); };
+        $("#minus").onclick = () => { n = Math.max(1, n - 1); clearMsg(); show(); };
+        $("#plus").onclick = () => { n = Math.min(16, n + 1); clearMsg(); show(); };
+        const bag = a => { $("#bag").hidden = false; $("#bag").innerHTML = a.map(sock).join(''); };
+        $("#try").onclick = () => { bag(shuffle(H.flatMap((k, c) => Array(k).fill(c))).slice(0, n)); tell('Сейчас попались такие. А в другой раз может повезти меньше!', true); };
+        $("#check").onclick = () => {
+          const a = D.socks.ans[i];
+          if (n < a) { bag(bad[i](n)); tell(`${n} — мало. Может не повезти, вот так: ${no}.`); }
+          else if (n > a) tell(`${n} ${plural(n, 'носка', 'носков', 'носков')} точно хватит. Но можно взять меньше!`);
+          else { $("#bag").hidden = true; win(['Верно, 4!', 'Верно, 7!', 'Верно, 14! Свет включился, ноги в тепле.'][i], note); }
+        };
+        show();
+      }
+    })));
+  },
+
+  meteors() {
+    const NEED = 15;
+    task('Метеорный дождь', 'Передышка для головы! Теперь нужны быстрые руки.', [{
+      tips: ['Держи палец на экране и веди корабль. Он летит за пальцем.', 'Если камни летят слишком быстро, нажми «Помедленнее».'],
+      body: `<p>Веди корабль пальцем. Собери <b>${NEED} кристаллов</b> 💎 и уворачивайся от камней. Столкнёшься — не беда: корабль просто помигает.</p>
+        <canvas id="cv" width="640" height="800"></canvas>
+        <div class="lock"><button id="fly">Старт</button><button class="light" id="slow" style="margin-top:8px">🐢 Помедленнее</button></div>`,
+      run(M) {
+        const cv = $("#cv"), g = cv.getContext('2d'), W = 320, H = 400;
+        g.scale(2, 2);
+        const stars = Array.from({ length: 40 }, () => [Math.random() * W, Math.random() * H, .5 + Math.random() * 1.5]);
+        let x = W / 2, tx = x, got = M.b || 0, things = [], hurt = 0, wait = 0, run = false, raf = 0, prev = 0, time = 0, slow = !!M.slow;
+        const put = (e, px, py, size, rot = 0) => { g.save(); g.translate(px, py); g.rotate(rot); g.font = size + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(e, 0, 0); g.restore(); };
+        const rock = t => { g.save(); g.translate(t.x, t.y); g.rotate(t.a); g.fillStyle = '#9a8f86'; g.strokeStyle = '#5f554d'; g.lineWidth = 2; g.beginPath(); for (let k = 0; k < 9; k++) { const r = t.r * [1, .88, 1.06, .95, 1.08, .9, 1, .86, 1.04][k], a = k * Math.PI / 4.5; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#7b7068'; g.beginPath(); g.arc(-t.r * .25, -t.r * .2, t.r * .22, 0, 7); g.arc(t.r * .3, t.r * .25, t.r * .16, 0, 7); g.fill(); g.restore(); };
+        const draw = () => {
+          g.fillStyle = '#0d1333'; g.fillRect(0, 0, W, H);
+          g.fillStyle = '#c9d0ff'; stars.forEach(s => g.fillRect(s[0], s[1], s[2], s[2]));
+          things.forEach(t => t.gem ? put('💎', t.x, t.y, 26) : rock(t));
+          if (hurt <= 0 || Math.floor(hurt * 10) % 2) put('🚀', x, H - 40, 38, -Math.PI / 4);
+          g.fillStyle = 'rgba(13,19,51,.8)'; g.fillRect(0, 0, W, 36); g.fillStyle = '#fff'; g.font = 'bold 18px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(`💎 ${got} из ${NEED}`, 12, 26);
+        };
+        const frame = now => {
+          raf = requestAnimationFrame(frame);
+          const dt = Math.min(.05, (now - prev) / 1000) * (slow ? .6 : 1); prev = now;
+          time += dt; hurt -= dt; wait -= dt;
+          stars.forEach(s => { s[1] += dt * 60 * s[2]; if (s[1] > H) s[1] = 0; });
+          x += (tx - x) * Math.min(1, dt * 14);
+          if (wait <= 0) { const gem = Math.random() < .45, r = gem ? 14 : 13 + Math.random() * 10; things.push({ gem, r, x: 22 + Math.random() * (W - 44), y: -24, a: 0, v: 120 + Math.min(110, time * 3) + Math.random() * 50, w: Math.random() * 4 - 2 }); wait = .42; }
+          things = things.filter(t => {
+            t.y += t.v * dt; t.a += t.w * dt;
+            if (Math.hypot(t.x - x, t.y - (H - 40)) < t.r + 14) {
+              if (t.gem) { if (hurt <= 0) { got++; M.b = got; keep(); return false; } }
+              else if (hurt <= 0) { hurt = 1.2; }
+            }
+            return t.y < H + 30;
+          });
+          draw();
+          if (got >= NEED) { stop(); win('Есть 15 кристаллов! Прорвались.'); }
+        };
+        const stop = () => { cancelAnimationFrame(raf); run = false; document.onkeydown = null; };
+        cleanup = stop;
+        const aim = e => { const b = cv.getBoundingClientRect(); tx = Math.max(18, Math.min(W - 18, (e.clientX - b.left) / b.width * W)); };
+        cv.onpointerdown = e => { try { cv.setPointerCapture(e.pointerId); } catch (err) {} aim(e); };
+        cv.onpointermove = aim;
+        $("#fly").onclick = () => {
+          if (run) return;
+          run = true; prev = performance.now(); $("#fly").hidden = true; see(cv);
+          document.onkeydown = e => { if (e.key === 'ArrowLeft') tx = Math.max(18, tx - 40); if (e.key === 'ArrowRight') tx = Math.min(W - 18, tx + 40); };
+          raf = requestAnimationFrame(frame);
+        };
+        const lab = () => { $("#slow").textContent = slow ? '🐇 Быстрее' : '🐢 Помедленнее'; };
+        $("#slow").onclick = () => { slow = !slow; M.slow = slow; keep(); lab(); };
+        lab(); draw();
+      }
+    }]);
+  },
+
+  family() {
+    const BOYS = ['Бим', 'Зорк', 'Норд', 'Пик', 'Тук'], GIRLS = ['Вея', 'Ида', 'Лима', 'Ула'];
+    // Место: x, y, мужчина ли
+    const P = { G1: [130, 32, 1], G2: [210, 32, 0], A2: [44, 122, 1], A1: [124, 122, 0], B1: [216, 122, 1], B2: [296, 122, 0], C1: [48, 212, 1], C2: [120, 212, 0], D1: [256, 212, 1] };
+    const at = (b, n) => Object.keys(b).find(s => b[s] === n);
+    const CL = [
+      ['Сестра Зорка замужем за Туком.', b => at(b, 'Зорк') === 'B1' && at(b, 'Тук') === 'A2'],
+      ['У Улы двое детей: сын и дочь.', b => ['G2', 'A1'].includes(at(b, 'Ула'))],
+      ['Бим и Пик — двоюродные братья.', b => [at(b, 'Бим'), at(b, 'Пик')].sort().join() === 'C1,D1'],
+      ['Лима — родная сестра Пика.', b => at(b, 'Лима') === 'C2' && at(b, 'Пик') === 'C1' || at(b, 'Лима') === 'A1' && at(b, 'Пик') === 'B1'],
+      ['Вея — мама Бима.', b => ({ G2: ['B1'], A1: ['C1'], B2: ['D1'] })[at(b, 'Вея')]?.includes(at(b, 'Бим'))],
+      ['Ида — не бабушка.', b => at(b, 'Ида') !== 'G2']];
+    task('Большая семья', 'Эта семья видела, как над домом пролетел кто-то блестящий. Но сначала надо узнать, кто есть кто.', [{
+      tips: ['Начни со строчек 3 и 4. Бим и Пик — двоюродные братья, а у Пика есть родная сестра. Ищи их в нижнем ряду.', 'Пик и Лима — дети слева внизу. Значит, Бим — мальчик справа внизу, а его мама Вея прямо над ним.',
+        'Сестра Зорка замужем. Значит, Зорк — сын бабушки и дедушки, папа Бима. А Тук — муж его сестры, папа Пика и Лимы.', 'Ида — не бабушка, поэтому Ида — мама Пика и Лимы, а бабушка — Ула. Остался Норд, он дедушка.'],
+      body: `<p>Расставь имена на семейном дереве. Нажми на место, потом на имя.</p>
+        <p class="small"><b>Квадрат</b> — мальчик или мужчина, <b>круг</b> — девочка или женщина. Знак ❤ соединяет мужа и жену, линии вниз ведут к их детям.</p>
+        <svg class="tree" id="tree" viewBox="0 0 340 246"></svg>
+        <div class="lock"><div class="names m">${BOYS.map(n => `<button data-n="${n}">${n}</button>`).join('')}</div><div class="names f">${GIRLS.map(n => `<button data-n="${n}">${n}</button>`).join('')}</div></div>
+        <ol class="clues">${CL.map(c => `<li>${c[0]}</li>`).join('')}</ol>
+        <p class="small">Нажми на строчку, если она уже не нужна: она станет бледной.</p>
+        <button id="check" class="lock">Проверить</button>`,
+      run(M) {
+        const b = M.b || (M.b = {}); let sel = null, done = false;
+        const draw = () => {
+          const line = '<g stroke="#8a94b8" stroke-width="2.500" fill="none"><path d="M130 32H210M170 32V78M124 78H216M124 78V122M216 78V122M44 122H124M216 122H296M84 122V168M48 168H120M48 168V212M120 168V212M256 122V212"/></g>';
+          const hearts = [[170, 32], [84, 122], [256, 122]].map(([x, y]) => `<text x="${x}" y="${y + 6}" text-anchor="middle" font-size="17" fill="#d9475a">❤</text>`).join('');
+          $("#tree").innerHTML = line + hearts + Object.entries(P).map(([s, [x, y, m]]) => {
+            const f = sel === s ? '#ffd877' : b[s] ? '#fff' : '#e3e7f7', st = `fill="${f}" stroke="${m ? '#4a5fcf' : '#d1608c'}" stroke-width="3"`;
+            return `<g data-s="${s}">${m ? `<rect x="${x - 27}" y="${y - 25}" width="54" height="50" rx="7" ${st}/>` : `<circle cx="${x}" cy="${y}" r="28" ${st}/>`}<text x="${x}" y="${y + 6}" text-anchor="middle" font-size="${b[s] ? 17 : 20}" font-weight="700" fill="${b[s] ? '#1f2a37' : '#8a94b8'}">${b[s] || '?'}</text></g>`;
+          }).join('');
+          $("#tree").querySelectorAll('g[data-s]').forEach(q => q.onclick = () => {
+            if (done) return;
+            const s = q.dataset.s; clean();
+            if (sel === s) { delete b[s]; sel = null; } else sel = s;
+            draw();
+          });
+          card.querySelectorAll('.names button').forEach(q => q.classList.toggle('used', !!at(b, q.dataset.n)));
+          keep();
+        };
+        const clean = () => { clearMsg(); card.querySelectorAll('.clues li').forEach(l => l.classList.remove('err')); };
+        card.querySelectorAll('.names button').forEach(q => q.onclick = () => {
+          clean();
+          const n = q.dataset.n, boy = BOYS.includes(n);
+          if (!sel) { tell('Сначала нажми на место на дереве.'); return; }
+          if (!!P[sel][2] !== boy) { tell(boy ? `${n} — мужское имя, ему нужен квадрат.` : `${n} — женское имя, ей нужен круг.`); return; }
+          const old = at(b, n); if (old) delete b[old];
+          b[sel] = n; sel = null; draw();
+        });
+        const lis = [...card.querySelectorAll('.clues li')];
+        lis.forEach(l => l.onclick = () => l.classList.toggle('off'));
+        $("#check").onclick = () => {
+          clean();
+          if (Object.keys(b).length < 9) { tell('Ещё не все имена на дереве.'); return; }
+          const k = CL.findIndex(c => !c[1](b));
+          if (k >= 0) { lis[k].classList.add('err'); tell(`Не сходится строчка ${k + 1}. Проверь её ещё раз.`); return; }
+          done = true; sel = null; const all = { ...b }; draw(); win('Вся семья на местах! «Он полетел к ледяной планете», — говорит дедушка Норд.'); M.b = null; keep();
+        };
+        draw();
+      }
+    }]);
+  },
+
+  cubes() {
+    const CF = '#6b7be8', CR = '#ef8a5d', CT = '#ffe2a0';
+    const front = h => [0, 1, 2].map(c => Math.max(h[c], h[3 + c], h[6 + c])), right = h => [2, 1, 0].map(r => Math.max(h[r * 3], h[r * 3 + 1], h[r * 3 + 2]));
+    const flat = (v, col) => `<svg viewBox="0 0 66 66">${[0, 1, 2].map(c => [0, 1, 2].map(z => `<rect x="${c * 22 + 1}" y="${(2 - z) * 22 + 1}" width="20" height="20" rx="2" fill="${z < v[c] ? col : '#eef0f7'}"/>`).join('')).join('')}</svg>`;
+    const iso = h => {
+      const w = 26, d = 14, z = 26, X = (r, c) => 100 + (c - r) * w, Y = (r, c) => 92 + (c + r) * d; let s = '';
+      const poly = (p, f) => `<polygon points="${p.map(q => q.join()).join(' ')}" fill="${f}" stroke="#1f2a37" stroke-width="1.200" stroke-linejoin="round"/>`;
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        const x = X(r, c), y = Y(r, c), top = k => [[x, y - k], [x + w, y + d - k], [x, y + 2 * d - k], [x - w, y + d - k]];
+        s += poly(top(0), '#dfe3f3');
+        for (let k = 0; k < h[r * 3 + c]; k++) {
+          const lo = k * z, hi = lo + z;
+          s += poly([[x - w, y + d - hi], [x, y + 2 * d - hi], [x, y + 2 * d - lo], [x - w, y + d - lo]], CF) + poly([[x + w, y + d - hi], [x, y + 2 * d - hi], [x, y + 2 * d - lo], [x + w, y + d - lo]], CR) + poly(top(hi), CT);
+        }
+      }
+      return s + `<text x="32" y="172" font-size="13" font-weight="700" fill="#3b47ad" text-anchor="middle">спереди ↗</text><text x="168" y="172" font-size="13" font-weight="700" fill="#b0532f" text-anchor="middle">↖ справа</text>`;
+    };
+    const texts = [
+      `<p>Построй вышку, чтобы вид <b>спереди</b> и вид <b>справа</b> стали такими, как нужно. Нажимай на жёлтые клетки: одно нажатие — один кубик, после трёх клетка снова пустая.</p><p>На каждой жёлтой клетке должен стоять хотя бы один кубик.</p>`,
+      `<p>Снова построй вышку, чтобы оба вида стали такими, как нужно. Теперь можно ставить кубики на все клетки, но уйти их должно <b>ровно 8</b>.</p>`,
+      `<p>Нужны те же самые виды спереди и справа, но кубиков теперь должно уйти <b>ровно 16</b>!</p>`];
+    const tips = [
+      ['Высота столбика на виде спереди — это самая высокая башня в этом столбике клеток.', 'Слева жёлтая клетка только одна, в ближнем ряду. На виде спереди слева высота 1, значит, там 1 кубик. В дальнем ряду справа высота 1, значит, в обеих его клетках по 1 кубику.', 'Ответ. Дальний ряд: пусто, 1, 1. Средний: пусто, пусто, 2. Ближний: 1, 3, пусто.'],
+      ['Одна башня может пригодиться сразу для двух видов. Высота 3 нужна и спереди, и справа — хватит одной башни.', 'Башня из 3 кубиков стоит в среднем ряду слева. Башня из 2 кубиков в дальнем ряду тоже работает на оба вида.', 'Один из ответов. Дальний ряд: пусто, пусто, 2. Средний: 3, 2, пусто. Ближний: 1, пусто, пусто.'],
+      ['Теперь каждая клетка должна быть как можно выше, но виды не должны измениться.', 'Для каждой клетки посмотри на высоту её столбика спереди и её ряда справа. Клетка может быть только такой, какое из этих чисел меньше.', 'Ответ. Дальний ряд: 2, 2, 2. Средний: 3, 2, 2. Ближний: 1, 1, 1.']];
+    task('Радиовышка', 'Сигнал слабеет! Построим вышку из кубиков, чтобы его поймать.', D.cubes.map((L, i) => ({
+      tips: tips[i],
+      body: `${texts[i]}<svg class="iso" id="iso" viewBox="-20 6 240 172"></svg><div class="views"><div id="vf"></div><div id="vr"></div></div>
+        <p class="center" style="margin:0"><b id="cnt"></b></p>
+        <div class="lock"><div class="plan">${[0, 1, 2].map(r => [0, 1, 2].map(c => `<button data-k="${r * 3 + c}" ${L.mask && !L.mask[r * 3 + c] ? 'disabled' : ''}></button>`).join('') + `<span>${['', '← справа', ''][r]}</span>`).join('')}<span class="fr">↑ спереди</span></div>
+        <button class="light" id="reset">Убрать все кубики</button></div>`,
+      run(M) {
+        const h = M.b || (M.b = Array(9).fill(0)); let done = false;
+        const draw = () => {
+          const f = front(h), r = right(h), sum = h.reduce((a, b) => a + b, 0), okf = f.join() === L.front.join(), okr = r.join() === L.right.join();
+          $("#iso").innerHTML = iso(h);
+          $("#vf").className = okf ? 'ok' : ''; $("#vr").className = okr ? 'ok' : '';
+          $("#vf").innerHTML = `Спереди ${okf ? '✓' : ''}<br>${flat(L.front, CF)}${flat(f, CF)}<small><span>нужно</span><span>сейчас</span></small>`;
+          $("#vr").innerHTML = `Справа ${okr ? '✓' : ''}<br>${flat(L.right, CR)}${flat(r, CR)}<small><span>нужно</span><span>сейчас</span></small>`;
+          $("#cnt").textContent = L.total ? `Кубиков: ${sum} из ${L.total}` : `Кубиков: ${sum}`;
+          card.querySelectorAll('.plan button').forEach((b, k) => { b.textContent = h[k] || '·'; b.setAttribute('aria-label', `клетка ${k + 1}, высота ${h[k]}`); });
+          keep();
+          if (!okf || !okr) return clearMsg();
+          if (L.mask && h.some((v, k) => L.mask[k] && !v)) return say('Виды совпали, но есть пустая жёлтая клетка.', false);
+          if (L.total && sum !== L.total) return say(sum > L.total ? 'Виды совпали, но кубиков слишком много.' : 'Виды совпали, но кубиков пока мало.', false);
+          done = true; win(['Точно как нужно!', 'Экономно! Ровно 8 кубиков.', 'Вышка готова. Сигнал стал громче!'][i]);
+        };
+        card.querySelectorAll('.plan button').forEach((b, k) => b.onclick = () => { if (done) return; h[k] = (h[k] + 1) % 4; draw(); });
+        $("#reset").onclick = () => { h.fill(0); draw(); };
+        draw();
+      }
+    })));
+  },
+
+  words() {
+    const W = D.words;
+    const book = `<div class="book">${W.ex.map(([g, t]) => `<div class="ph">${g.map(x => gbtn(x)).join('')}</div><div class="ru">${t}</div>`).join('')}</div>
+      <p class="small">Нажми на знак — и он подсветится во всех фразах.</p>`;
+    const lights = () => card.querySelectorAll('.ph .gl').forEach(b => b.onclick = () => {
+      const on = b.classList.contains('hi');
+      card.querySelectorAll('.ph .gl').forEach(x => x.classList.toggle('hi', !on && x.dataset.g === b.dataset.g));
+    });
+    const write = (q, tips, msg) => ({
+      tips, body: `${book}<p>Напиши на их языке: <b>«${q[0]}»</b></p><div class="line" id="line"></div>
+        <div class="lock"><div class="keys">${GLYPH.map((_, g) => gbtn(g)).join('')}</div><p class="small">Нажми на знак в своей строчке, чтобы убрать его.</p><button id="check">Проверить</button></div>`,
+      run(M) {
+        const a = M.b || (M.b = []); let done = false;
+        const draw = () => {
+          $("#line").innerHTML = a.map(g => gbtn(g)).join('') || '<span class="small">&nbsp;Здесь появится твоя фраза</span>';
+          $("#line").querySelectorAll('.gl').forEach((b, k) => b.onclick = () => { if (done) return; a.splice(k, 1); clearMsg(); draw(); });
+          keep();
+        };
+        card.querySelectorAll('.keys .gl').forEach(b => b.onclick = () => { if (a.length < 7) a.push(+b.dataset.g); clearMsg(); draw(); });
+        $("#check").onclick = () => {
+          if (!a.length) { tell('Сначала составь фразу.'); return; }
+          if (a.join() === q[1].join()) { done = true; win(msg); return; }
+          if (a.length !== q[1].length) { tell(`Знаков ${a.length}, а в этой фразе их ${q[1].length}.`); return; }
+          const k = a.filter((g, j) => g === q[1][j]).length;
+          tell(k ? `На своём месте ${k} из ${a.length}. Проверь остальные.` : 'Пока ни один знак не на своём месте. Обрати внимание на порядок слов.');
+        };
+        lights(); draw();
+      }
+    });
+    task('Чужой язык', 'Жители ледяной планеты пишут знаками. К счастью, на стене есть фразы с переводом.', [
+      {
+        tips: ['Сравни первую и вторую фразы. Слова «видит» и «кот» есть в обеих, значит, и два знака у них общие.', 'Порядок слов у них другой! Сначала — кого видят или ищут, потом что делают, и только в конце — кто.', 'Первый знак — «корабль», второй — «ищет», третий — «кот». Кто ищет, стоит в конце. Ответ: «Кот ищет корабль».'],
+        body: `${book}<p>Что здесь написано?</p><div class="ph">${W.q1.map(g => gbtn(g)).join('')}</div><div class="opts lock">${W.opts.map((o, k) => `<button class="light" data-k="${k}">${o}</button>`).join('')}</div>`,
+        run() {
+          card.querySelectorAll('.opts button').forEach(b => b.onclick = () => {
+            const k = +b.dataset.k;
+            if (k === W.ok) { win('Верно! Кто-то здесь понимает по-инопланетному.'); return; }
+            b.disabled = true;
+            tell(k === 0 ? 'Слова угаданы! А теперь проверь по первой фразе, где у них стоит тот, кто действует.' : 'Не то. Найди каждый знак во фразах на стене.');
+          });
+          lights();
+        }
+      },
+      write(W.q2, ['Порядок такой: кого ищут, что делает, кто ищет. Друга — ищет — кот большой.', 'Слово «большой» стоит сразу после того, про кого оно сказано. Смотри третью фразу.', 'Ответ: треугольник с чертой, зигзаг, круг с чертой, стрела с перекладиной.'], 'Отлично! Жители машут тебе всеми щупальцами.'),
+      write(W.q3, ['Порядок прежний: кого ищут, что делает, кто ищет. Корабли большие — ищет — друг маленький.', 'Сравни «звезду» и «звёзды». Если предметов много, перед словом ставят особый знак — «очки».', 'Ответ: очки, чаша на ножке, стрела с перекладиной, зигзаг, треугольник с чертой, лесенка.'], 'Вот что они видели: маленький друг ищет большие корабли. Значит, он хочет улететь!')
+    ]);
+  },
+
+  land() {
+    const COL = ['#ffd877', '#a8e0c0', '#b9c2fb', '#f7bccb', '#bfe6f2', '#e3c9f5', '#fbd0a8', '#d5e39a'];
+    const tips = [
+      ['Число — это сколько клеток в участке. 8 — это 2 × 4 или 1 × 8. Что поместится?', 'Для 8 подойдёт только 4 ряда по 2 клетки, в левом верхнем углу. А 4 внизу — это вся полоска под ним, 4 клетки в ряд.', 'Ответ. 8: два левых столбика, 4 ряда. Нижняя 4: нижний ряд, 4 клетки слева. 6: справа вверху, 2 ряда по 3. Другая 4: квадрат 2 × 2 под ней. 3: правый столбик, 3 нижние клетки.'],
+      ['Начни с чисел, у которых мало вариантов. 5 и 3 — это только полоски.', 'Участок 8 в левом нижнем углу — 4 ряда по 2 клетки. Над ним 6 — это 3 ряда по 2. Участок 5 — полоска сверху вниз в третьем столбике.',
+        'Правый столбик делится на 3 верхние клетки и 4 нижние. Верхняя 6 — 2 ряда по 3 клетки. Под ней другая 6 — тоже 2 ряда по 3.', 'Осталось внизу: 2 — две нижние клетки третьего столбика, 3 — три нижние клетки четвёртого, 6 — 3 ряда по 2 клетки рядом с ними.']];
+    task('Карта поиска', 'Он прячется где-то здесь! Раздели планету на участки, чтобы обыскать каждый.', D.land.map((L, i) => ({
+      tips: tips[i],
+      body: `<p>Раздели всё поле на <b>прямоугольники</b>. В каждом должно быть <b>одно число</b>, и оно показывает, сколько в нём клеток.</p>
+        <p class="small">Нажми на один угол участка, потом на противоположный. Чтобы убрать участок, нажми на него. Квадрат — тоже прямоугольник.</p>
+        <svg class="land" id="land" viewBox="0 0 ${L.n * 44 + 4} ${L.n * 44 + 4}" style="max-width:${L.n * 58}px"></svg>
+        <div class="lock"><button class="light" id="reset">Стереть всё</button></div>`,
+      run(M) {
+        const n = L.n, z = 44, R = M.b || (M.b = []); let sel = null, done = false;
+        const inside = (q, r, c) => r >= q[0] && r <= q[2] && c >= q[1] && c <= q[3];
+        const area = q => (q[2] - q[0] + 1) * (q[3] - q[1] + 1), nums = q => L.nums.filter(x => inside(q, x[0], x[1]));
+        const good = q => { const k = nums(q); return k.length === 1 && k[0][2] === area(q); };
+        const draw = () => {
+          let s = '';
+          for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) s += `<rect x="${c * z + 2}" y="${r * z + 2}" width="${z}" height="${z}" fill="${sel && sel[0] === r && sel[1] === c ? '#f4b740' : '#fff'}" stroke="#cdd5e8"/>`;
+          R.forEach(q => { const ok = good(q); s += `<rect x="${q[1] * z + 5}" y="${q[0] * z + 5}" width="${(q[3] - q[1] + 1) * z - 6}" height="${(q[2] - q[0] + 1) * z - 6}" rx="9" fill="${ok ? COL[(q[0] * 3 + q[1]) % COL.length] : '#f1f1f1'}" stroke="${ok ? '#2f9e6b' : '#d9475a'}" stroke-width="3" ${ok ? '' : 'stroke-dasharray="6 4"'}/>`; });
+          L.nums.forEach(([r, c, v]) => { s += `<text x="${c * z + 24}" y="${r * z + 32}" text-anchor="middle" font-size="22" font-weight="800" fill="#1f2a37">${v}</text>`; });
+          for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) s += `<rect data-r="${r}" data-c="${c}" x="${c * z + 2}" y="${r * z + 2}" width="${z}" height="${z}" fill="transparent"/>`;
+          $("#land").innerHTML = s;
+          $("#land").querySelectorAll('rect[data-r]').forEach(e => e.onclick = () => tap(+e.dataset.r, +e.dataset.c));
+          keep();
+        };
+        const tap = (r, c) => {
+          if (done) return;
+          clearMsg();
+          if (!sel) {
+            const k = R.findIndex(q => inside(q, r, c));
+            if (k >= 0) R.splice(k, 1); else sel = [r, c];
+            draw(); return;
+          }
+          if (sel[0] === r && sel[1] === c) { sel = null; draw(); return; }
+          const q = [Math.min(sel[0], r), Math.min(sel[1], c), Math.max(sel[0], r), Math.max(sel[1], c)];
+          sel = null;
+          for (let k = R.length - 1; k >= 0; k--) { const o = R[k]; if (o[0] <= q[2] && o[2] >= q[0] && o[1] <= q[3] && o[3] >= q[1]) R.splice(k, 1); }
+          R.push(q); draw();
+          const k = nums(q), a = area(q);
+          if (!k.length) say(`В участке ${a} ${plural(a, 'клетка', 'клетки', 'клеток')}, но нет числа.`, false);
+          else if (k.length > 1) say('В участке больше одного числа.', false);
+          else if (k[0][2] !== a) say(`В участке ${a} ${plural(a, 'клетка', 'клетки', 'клеток')}, а нужно ${k[0][2]}.`, false);
+          else if (R.every(good) && R.reduce((s, x) => s + area(x), 0) === n * n) { done = true; win(i ? 'Вся планета на карте. Вон он, за ледяной горой!' : 'Первый остров поделён. Теперь вся планета!'); }
+          else if (R.length === L.nums.length && R.every(good)) say('Проверь: остались пустые клетки.', false);
+        };
+        $("#reset").onclick = () => { R.length = 0; sel = null; clearMsg(); draw(); };
+        draw();
+      }
+    })));
+  },
+
+  chase() {
+    const N = 9, C = D.chase, key = p => p[0] * N + p[1];
+    const NB = Array.from({ length: N * N }, (_, k) => {
+      const r = k / N | 0, c = k % N, d = r % 2 ? [[0, -1], [0, 1], [-1, 0], [-1, 1], [1, 0], [1, 1]] : [[0, -1], [0, 1], [-1, -1], [-1, 0], [1, -1], [1, 0]];
+      return d.map(([a, b]) => [r + a, c + b]).filter(([y, x]) => y >= 0 && x >= 0 && y < N && x < N).map(key);
+    });
+    const edge = k => { const r = k / N | 0, c = k % N; return !r || !c || r === N - 1 || c === N - 1; };
+    // Расстояние каждой свободной клетки до края
+    const far = bl => {
+      const d = {}, q = [];
+      for (let k = 0; k < N * N; k++) if (edge(k) && !bl.has(k)) { d[k] = 0; q.push(k); }
+      for (let i = 0; i < q.length; i++) for (const x of NB[q[i]]) if (!bl.has(x) && d[x] === undefined) { d[x] = d[q[i]] + 1; q.push(x); }
+      return { d, q };
+    };
+    // Беглец идёт кратчайшей дорогой к краю; если их несколько — туда, где дорог больше
+    const step1 = (pos, bl) => {
+      const { d, q } = far(bl);
+      if (d[pos] === undefined) return null;
+      const w = {};
+      q.forEach(p => { w[p] = d[p] === 0 ? 1 : NB[p].reduce((s, x) => s + (d[x] === d[p] - 1 ? w[x] : 0), 0); });
+      return NB[pos].filter(x => d[x] !== undefined).sort((a, b) => d[a] - d[b] || w[b] - w[a] || a - b)[0];
+    };
+    task('Не дай улететь!', 'Вот он! Кто-то блестящий прячется в центре поля и сейчас убежит.', [{
+      tips: ['Не ставь щиты вплотную к беглецу: он просто обойдёт. Закрывай дорогу заранее, подальше от него.', 'Посмотри, где щиты уже стоят почти стеной. Закрывай в этой стене дырки, начиная с той, что ближе к беглецу.', 'Если стало совсем плохо, нажимай «Ход назад» и пробуй другую клетку. А после неудачи щитов будет больше.'],
+      body: `<p>Окружи незнакомца щитами. Нажми на клетку — появится щит. После этого он делает <b>один шаг</b>, но самые первые щиты не замечает.</p>
+        <p><b>Голубые клетки — край поля.</b> Добежит до них — ускользнёт. Не сможет дойти — ты победил.</p>
+        <p class="center" style="margin:0"><b id="info"></b></p>
+        <svg class="hex" id="hex" viewBox="0 0 344 300"></svg>
+        <div class="two lock" id="ctl"><button class="light" id="undo">Ход назад</button><button class="light" id="zero">Сначала</button></div>
+        <button id="again2" hidden>Попробовать ещё раз</button>`,
+      run(M) {
+        M.loss = M.loss || 0;
+        const st = () => C.stages[Math.min(M.loss, C.stages.length - 1)];
+        const fresh = () => ({ bl: C.shields.slice(0, st()[0]).map(key), pos: 40, t: 0, hist: [] });
+        let b = M.b || (M.b = fresh()), over = false;
+        const draw = face => {
+          const start = C.shields.slice(0, st()[0]).map(key), left = st()[1] - b.t;
+          $("#info").textContent = left > 0 ? `Пока он стоит. Можно поставить щитов: ${left}` : 'Он убегает! Ты ставишь щит — он делает шаг';
+          $("#hex").innerHTML = Array.from({ length: N * N }, (_, k) => {
+            const r = k / N | 0, c = k % N, x = 18 + c * 36 + (r % 2 ? 18 : 0), y = 20 + r * 32.500, on = b.bl.includes(k);
+            const pts = [0, 1, 2, 3, 4, 5].map(j => [x + 18.500 * Math.sin(j * Math.PI / 3), y + 18.500 * Math.cos(j * Math.PI / 3)].map(v => v.toFixed(1)).join()).join(' ');
+            return `<g data-k="${k}"><polygon points="${pts}" fill="${on ? (start.includes(k) ? '#3b4684' : '#e98a1f') : edge(k) ? '#cfe3f7' : '#eef3fb'}" stroke="#9fb0d2" stroke-width="1.500"/>${k === b.pos ? `<circle cx="${x}" cy="${y}" r="14" fill="#ffd877" stroke="#c77f0a" stroke-width="2"/><text x="${x}" y="${y + 7}" text-anchor="middle" font-size="${face ? 18 : 20}" font-weight="800" fill="#1f2a37">${face || '?'}</text>` : ''}</g>`;
+          }).join('');
+          $("#hex").querySelectorAll('g').forEach(g => g.onclick = () => tap(+g.dataset.k));
+          $("#undo").disabled = !b.hist.length;
+          keep();
+        };
+        const tap = k => {
+          if (over || b.bl.includes(k) || k === b.pos) return;
+          clearMsg();
+          b.hist.push([k, b.pos]); b.bl.push(k); b.t++;
+          const bl = new Set(b.bl), nx = step1(b.pos, bl);
+          if (nx === null) { over = true; draw('🤖'); win('Окружён! Беглец остановился… и помахал рукой?!'); return; }
+          if (b.t > st()[1]) b.pos = nx;
+          draw();
+          if (edge(b.pos)) { over = true; $("#ctl").hidden = true; $("#again2").hidden = false; M.loss++; M.b = null; keep(); say('Ускользнул! Но ты молодец: теперь щитов будет больше.', false); see($("#again2")); }
+        };
+        $("#undo").onclick = () => { const h = b.hist.pop(); if (!h) return; b.bl.pop(); b.pos = h[1]; b.t--; clearMsg(); draw(); };
+        const restart = () => { b = M.b = fresh(); over = false; $("#ctl").hidden = false; $("#again2").hidden = true; clearMsg(); draw(); see($("#hex")); };
+        $("#zero").onclick = restart; $("#again2").onclick = restart;
+        draw();
+      }
+    }]);
+  },
+
+  done() {
+    card.className = "card final";
+    card.innerHTML = `
+      <div class="big-emoji">🤖🚀🌍</div>
+      <h1>Мы летим домой!</h1>
+      <p><b>«Я маленький робот. Потерялся в космосе. Заберите меня домой на Новый год!»</b><br><br>Незнакомец моргнул двумя огоньками: «Так это вы прилетели на мой сигнал? А я испугался и убегал!» Его зовут Болтик. Он потерялся, когда чинил спутник. Теперь Болтик сидит в соседнем кресле и считает дни до Нового года. Их осталось совсем мало! А вот и пароль дня:</p>
+      <div class="password">${PASSWORD}</div>
+      <p><b>Скажи пароль маме или папе!</b></p>
+      <button class="ghost" id="again">Пройти заново</button>`;
+    $("#again").onclick = () => go(0);
+    confetti();
+  }
+};
+
+function render() {
+  if (cleanup) { cleanup(); cleanup = null; }
+  progress();
+  if (STEPS[step] !== "done") card.className = "card";
+  document.onkeydown = null;
+  VIEWS[STEPS[step]]();
+}
+function confetti() {
+  const box = document.getElementById("confetti"), colors = ["#4a55c8", "#f4b740", "#e8455a", "#2fbf71", "#ffffff"];
+  box.innerHTML = Array.from({ length: 80 }, () => {
+    const l = Math.random() * 100, d = 2.5 + Math.random() * 2.5, del = Math.random() * 1.5, c = colors[Math.floor(Math.random() * colors.length)];
+    return `<i style="left:${l}%;background:${c};animation-duration:${d}s;animation-delay:${del}s"></i>`;
+  }).join("");
+}
+(function snow() {
+  document.getElementById("snow").innerHTML = Array.from({ length: 20 }, () => {
+    const l = Math.random() * 100, d = 8 + Math.random() * 10, del = -Math.random() * 18, s = 10 + Math.random() * 12;
+    return `<i style="left:${l}%;font-size:${s}px;animation-duration:${d}s;animation-delay:${del}s">❄</i>`;
+  }).join("");
+})();
+render();
+</script>
+</body>
+</html>
