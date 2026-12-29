@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Маяк в ледяной бухте</title>
+<style>
+  :root {
+    --bg: #061d34; --bg2: #116466; --card: #f6fbff; --ink: #1f2a37; --muted: #5d6b7a;
+    --accent: #096766; --gold: #f4b740; --ok: #2f9e6b; --bad: #d9475a; --line: #d6e4ef;
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: radial-gradient(circle at 80% 0%, var(--bg2), var(--bg) 70%);
+    background-attachment: fixed; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px; line-height: 1.45; padding: 20px 16px 40px;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .snow i { position: absolute; top: -10px; color: #fff; opacity: .7; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; }
+  .progress { display: flex; gap: 6px; margin: 0 0 14px; }
+  .progress span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); }
+  .progress span.done { background: var(--gold); }
+  .card { background: var(--card); border-radius: 18px; padding: 22px 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .tag { display: inline-block; font-size: 14px; font-weight: 700; color: #fff; background: var(--accent); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; }
+  h2 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  .big-emoji { font-size: 54px; text-align: center; margin: 4px 0 8px; }
+  .time { display: inline-block; font-size: 14px; color: var(--muted); background: #eef3f8; border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+  button {
+    font: inherit; border: 0; border-radius: 12px; padding: 14px 16px; cursor: pointer;
+    background: var(--accent); color: #fff; font-weight: 700; width: 100%; touch-action: manipulation;
+  }
+  button:disabled { opacity: .45; }
+  button.light { background: #fff; color: var(--ink); border: 2px solid var(--line); font-weight: 600; }
+  button.ghost { background: transparent; color: var(--muted); font-weight: 500; padding: 8px; margin-top: 6px; }
+  .row { display: flex; gap: 8px; }
+  .msg { min-height: 1.4em; font-size: 16px; margin: 8px 0 0; }
+  .msg.bad { color: var(--bad); } .msg.good { color: var(--ok); font-weight: 700; }
+  .hint { font-size: 15px; color: var(--muted); }
+  .hintbox { background: #fff4d6; border: 2px dashed var(--gold); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; font-size: 16px; }
+  input[type=text] { font: inherit; width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); font-size: 22px; text-align: center; margin: 4px 0 10px; }
+  input[type=text]:focus { outline: none; border-color: var(--gold); }
+
+#route { margin: 0 0 12px; }
+#route summary { color: var(--accent); font-weight: 700; cursor: pointer; padding: 10px 0; }
+#route button { display:flex; align-items:center; justify-content:space-between; gap:5px; text-align:left; background:white; color:var(--ink); padding:10px 6px; min-height:44px; font-size:15px; }
+#route button[aria-current] { background:#fff0bf; }
+#route small { color:var(--accent); }
+#skip { margin-top:12px; font-size:16px; }
+  #forward { margin-top:12px; } #forward, #m { scroll-margin-bottom:16px; }
+  .lead { color:var(--muted); font-size:16px; }
+  .lvl { text-align:center; font-weight:700; font-size:15px; color:var(--muted); margin:0 0 4px; }
+  .small { font-size:15px; color:var(--muted); }
+  .center { text-align:center; }
+  .sig { background:#0d1333; color:#8f9be8; border-radius:14px; padding:12px; margin:12px 0 0; font-size:15px; }
+  .sig b { display:block; color:#fff; margin-bottom:6px; }
+  .sig span { display:inline-block; border:1px dashed #56609f; border-radius:8px; padding:2px 7px; margin:2px 1px; }
+  .sig span.on { border:1px solid #f4b740; color:#ffe2a0; font-weight:700; } .sig span.new { background:#f4b740; color:#1f2a37; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+
+.board {display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;margin:12px auto;max-width:350px}
+.board > * {display:grid;place-items:center;aspect-ratio:1;padding:0;border-radius:8px;font-size:clamp(16px,5vw,23px);font-weight:750;color:#10243a;background:#dcebed}
+.board .on {background:#ffc75a}
+.board .bad {background:#ffb6ae}
+.board .island {box-shadow:inset 0 0 0 3px #122c43}
+.panel {background:#103452;color:#fff;text-align:center;padding:12px;border-radius:15px;margin:10px 0}
+.ring {position:relative;width:min(100%,300px);aspect-ratio:1;margin:auto;background:radial-gradient(circle,#113f57 40%,#237d89 41%,#163956 68%,transparent 69%)}
+.ring button {position:absolute;width:15%;height:15%;transform:translate(-50%,-50%);padding:0;border-radius:50%;background:#ffda8a;color:#17364a}
+.ring button:disabled {background:#b3ced3;opacity:.34}
+.ring strong {position:absolute;inset:32% 20%;color:white;text-align:center}
+.stack button {display:block;margin:4px auto;padding:7px 0;background:#fbc16b;border-bottom:5px solid #a3542e;color:#503121}
+.stack button:disabled {opacity:1}
+#tapes {display:grid;grid-template-columns:repeat(var(--n),1fr)}
+.palette {display:flex;gap:6px;margin:10px 0}
+.palette button {padding:10px 0;color:#142d40}
+#undo,#reset {padding:10px 2px;font-size:16px}
+#check {margin-top:8px}
+.hero {border-radius:16px;overflow:hidden;background:linear-gradient(#0b2447,#218387 80%,#102d48 80%);position:relative;height:155px;margin-bottom:16px}
+.hero:before {content:'';position:absolute;inset:5% 0 28% 32%;background:linear-gradient(90deg,#ffdf81,#fff0b133);clip-path:polygon(0 41%,100% 0,100% 95%)}
+.hero:after {content:'';position:absolute;bottom:15%;left:18%;height:64%;width:18%;background:linear-gradient(#eb664d 15%,#ffe790 15% 30%,#18304b 30% 36%,white 36% 54%,#ed6150 54% 72%,white 72% 88%,#eb614e 88%);clip-path:polygon(50% 0,100% 15%,80% 15%,80% 30%,100% 30%,100% 36%,80% 36%,100% 100%,0 100%,20% 36%,0 36%,0 30%,20% 30%,20% 15%,0 15%)}
+.hero span {position:absolute;bottom:1%;right:12%;font-size:52px}
+
+  .final h1 { text-align: center; color: var(--accent); }
+  .final p { text-align: center; }
+  .password { font-size: 28px; font-weight: 800; letter-spacing: .08em; text-align: center; color: var(--ink); background: #fff4d6; border: 2px dashed var(--gold); border-radius: 14px; padding: 14px; margin: 10px 0 14px; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: drop linear forwards; }
+  @keyframes drop { to { transform: translateY(115vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow, .confetti { display: none; } }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="card" id="card"></div>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+const PASSWORD = "ОГНИ ГАВАНИ";
+const STEPS = ["intro", "buoys", "circle", "tracks", "towers", "cakes", "pages", "words", "ribbons", "ships", "ice", "done"];
+const KEY = "ice-harbour-30-12";
+let step = 0;
+try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 0 && v < STEPS.length) step = v; } catch (e) {}
+const card = document.getElementById("card");
+const $ = s => card.querySelector(s);
+function save() { try { localStorage.setItem(KEY, String(step)); } catch (e) {} }
+function go(n) { step = n; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+const next = () => go(step + 1);
+function progress() {
+  document.getElementById("progress").innerHTML = STEPS.slice(1).map((s, k) => `<span class="${step >= k + 1 ? "done" : ""}"></span>`).join("");
+}
+function say(text, good) { const m = $("#m"); m.className = "msg " + (good ? "good" : "bad"); m.textContent = text; }
+// Подсказки: st = { n: 0 } хранит, сколько уже открыто, — так они не пропадают при перерисовке.
+function hints(list, st = { n: 0 }) {
+  const btn = $("#hint"), box = $("#hints");
+  const show = () => { box.innerHTML = list.slice(0, st.n).map(h => `<div class="hintbox">${h}</div>`).join(""); btn.style.display = st.n >= list.length ? "none" : ""; };
+  btn.onclick = () => { if (st.n < list.length) st.n++; show(); };
+  show();
+}
+
+let cleanup = null;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// Память квеста: уровень, расстановка и открытые подсказки каждого испытания.
+let S = {};
+try { S = JSON.parse(localStorage.getItem(KEY + '-s')) || {}; } catch (e) {}
+const keep = () => { try { localStorage.setItem(KEY + '-s', JSON.stringify(S)); } catch (e) {} };
+const mem = () => S[STEPS[step]] || (S[STEPS[step]] = { lv: 0 });
+
+const tasks = STEPS.slice(1,-1);
+const titles = ['Поющие буи','Спасательный круг','Следы на снегу','Дозорные башни','Камбуз',
+  'Журнал капитана','Двойные слова','Флаги порта','Встреча в море','Ледокол'];
+const solved = id => !!S[id]?.ok;
+const count = () => tasks.filter(solved).length;
+const complete = () => tasks.every(solved);
+
+
+function signal() {
+  const lamps = tasks.map((id,i) => `<span class="${solved(id)?'on':''}">${solved(id)?'★':'·'} ${i+1}</span>`);
+  return `<div class="sig"><b>Зажжено огней — ${count()} из 10</b>${lamps.join(' ')}</div>`;
+}
+function advance() {
+  for (let offset = 0; offset < tasks.length; offset++) {
+    const k = (step + offset) % tasks.length;
+    if (!solved(tasks[k])) return go(k + 1);
+  }
+  go(STEPS.length - 1);
+}
+
+function route() {
+  const rows = tasks.map((id, k) => {
+    const here = step === k + 1;
+    const status = solved(id) ? '✓ Готово' : here ? 'Ты здесь' : S[id] ? 'Продолжить' : 'Начать';
+    return `<button data-step="${k + 1}" ${here ? 'aria-current="step"' : ''}>
+      <span>${k + 1}. ${titles[k]}</span><small>${status}</small></button>`;
+  });
+  $('#route').innerHTML = `<summary>Все задания · решено ${count()} из ${tasks.length}</summary>${rows.join('')}`;
+  $('#route').querySelectorAll('button').forEach(button => {
+    button.onclick = () => {
+      const target = Number(button.dataset.step);
+      if (target === step) $('#route').open = false;
+      else go(target);
+    };
+  });
+}
+
+// Проверяем и сохранённый переход на финальный экран.
+progress = () => {
+  if (STEPS[step] === 'done' && !complete()) {
+    step = tasks.findIndex(id => !solved(id)) + 1;
+    save();
+  }
+  document.getElementById('progress').innerHTML = tasks.map(id =>
+    `<span class="${solved(id) ? 'done' : ''}"></span>`).join('');
+};
+const clearMsg = () => { const m = $("#m"); if (m) m.textContent = ''; };
+const see = el => el && el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+const tell = (text, good = false) => { say(text, good); see($("#m")); };
+
+// Испытание из одного или нескольких уровней: { body, tips, run(M) }.
+function task(lead, levels) {
+  const title = titles[step - 1];
+  const M = mem(), total = STEPS.length - 2;
+  const head = `<details id="route"></details><span class="tag">Испытание ${step} из ${total}</span><h2>${title}</h2>`;
+  if (M.ok) {
+    card.innerHTML = head + `<p><b>Это испытание уже пройдено.</b></p>${signal()}<button id="forward">Дальше</button>`;
+    route();
+    $("#forward").textContent = complete() ? 'Узнать пароль' : 'К нерешённому заданию';
+    $("#forward").onclick = advance; return;
+  }
+  const L = levels[M.lv];
+  M.h = M.h || { n: 0 };
+  card.innerHTML = head + `<p class="lead">${lead}</p>${levels.length > 1 ? `<p class="lvl">Уровень ${M.lv + 1} из ${levels.length}</p>` : ''}${L.body}
+    <p class="msg" id="m" role="status"></p><div id="after"></div><button id="forward" hidden>Дальше</button>
+    <button class="ghost" id="hint">Подсказка</button><div id="hints"></div>
+    <button class="light" id="skip">Пропустить →</button>`;
+  route();
+  const skip = $('#skip');
+  if (count() === tasks.length - 1) {
+    skip.textContent = 'Осталось одно задание · весь список';
+    skip.onclick = () => { $('#route').open = true; see($('#route')); };
+  } else {
+    skip.onclick = advance;
+  }
+  hints(L.tips, M.h);
+  const label = () => { $("#hint").textContent = `Подсказка (${M.h.n} из ${L.tips.length})`; };
+  $("#hint").addEventListener('click', () => { label(); keep(); see($("#hints").lastElementChild); });
+  label();
+  M.last = M.lv === levels.length - 1;
+  L.run(M);
+  keep();
+}
+function win(message) {
+  const M = mem(), last = M.last;
+  M.lv++; M.b = null; M.h = null; if (last) M.ok = 1;
+  keep(); progress(); route();
+  $('#skip').hidden = last;
+  say(message, true);
+  card.querySelectorAll('.lock').forEach(el => { el.hidden = true; });
+  $("#hint").hidden = $("#hints").hidden = true;
+  $("#after").innerHTML = last ? signal() : '';
+  const f = $("#forward");
+  f.hidden = false; f.textContent = last ? (complete() ? 'Узнать пароль' : 'К нерешённому заданию') : 'Следующий уровень';
+  f.onclick = last ? advance : () => { render(); window.scrollTo(0, 0); };
+  setTimeout(() => see(f), 60);
+}
+
+function question([prompt, answer, first, second]) {
+  const numeric = typeof answer === 'number';
+  return {
+    tips: [first, second, 'Ответ — ' + answer + '.'],
+    body: `<p>${prompt}</p><form class="lock"><input type="text" aria-label="Ответ" placeholder="${numeric?'Введи число':'Введи слово'}" autocomplete="off" inputmode="${numeric?'numeric':'text'}"><button id="check">Проверить</button></form>`,
+    run(M) {
+      const field = $('input');
+      field.value = M.b || '';
+      field.oninput = () => { M.b = field.value; keep(); clearMsg(); };
+      $('form').onsubmit = e => {
+        e.preventDefault();
+        const value = field.value.trim().toUpperCase();
+        if (!value) return tell('Введи ответ.');
+        const ok = numeric ? /^\d+$/.test(value) && Number(value) === answer : value === answer;
+        if (ok) win(numeric ? 'Верно! ' + second : 'Верно! Это ' + answer.toLowerCase() + '.');
+        else tell('Пока не сходится. Попробуй ещё или открой подсказку.');
+      };
+    }
+  };
+}
+
+const controls = '<div class="two lock"><button class="light" id="undo">Ход назад</button><button class="light" id="reset">Сначала</button></div>';
+const grid = (n, id='board') => `<div class="board" id="${id}" style="--n:${n}"></div>`;
+const palette = ['#ffae9f','#8cdbe2','#ffda7c','#aca7fb','#b4e89a','#ffc5ec','#ced6dd','#e3b887'];
+const symbols = ['●','▲','■','✚'];
+
+// В памяти только история нажатий. Из неё восстанавливается любая позиция.
+function puzzle(prompt, content, tips, paint) {
+  return {
+    tips, body: `<p>${prompt}</p>${content}${controls}`,
+    run(M) {
+      const moves = M.b || (M.b = []);
+      function redraw() {
+        clearMsg();
+        keep();
+        $('#undo').disabled = moves.length === 0;
+        paint(moves, move => { moves.push(move); redraw(); });
+      }
+      $('#undo').onclick = () => { moves.pop(); redraw(); };
+      $('#reset').onclick = () => { moves.length = 0; redraw(); };
+      redraw();
+    }
+  };
+}
+
+function circle([n,k]) {
+  const live = Array.from({length:n}, (_,i)=>i+1);
+  const out = [];
+  let pos = 0;
+  while (live.length > 1) {
+    pos = (pos+k-1)%live.length;
+    out.push(live.splice(pos,1)[0]);
+  }
+  return puzzle(`На льдине ${n} пингвинов. Считай по часовой стрелке с № 1. Каждый ${k}-й прыгает в воду. Нажми на него. Начни счёт с единицы со следующего оставшегося пингвина. Продолжай, пока не останется один.`,
+    '<div class="ring" id="ring"></div>',
+    ['Пропускай бледные номера. Даже если осталось двое, можно считать по кругу несколько раз.',
+     'Первые три прыжка — ' + out.slice(0,3).join(', ') + '.', 'По порядку — '+out.join(', ')+'.'],
+    (moves,play)=>{
+      let next = moves.length ? moves[moves.length-1]%n+1 : 1;
+      while (moves.includes(next)) next = next%n+1;
+      $('#ring').innerHTML = `<strong>🐧<br>Каждый ${k}-й<br><small>Считай с № ${next}</small></strong>` + [...Array(n)].map((_,i)=>{
+        const angle = 2*Math.PI*i/n;
+        return `<button style="left:${50+42*Math.sin(angle)}%;top:${50-42*Math.cos(angle)}%" ${moves.includes(i+1)?'disabled':''}>${i+1}</button>`;
+      }).join('');
+      if (moves.length===n-1) return win('На льдине остался № '+live[0]+'. Кидай ему круг!');
+      $('#ring').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+        if (i+1===out[moves.length]) play(i+1);
+        else tell('Пересчитай от следующего после прыжка. Бледные номера пропускай.');
+      });
+    });
+}
+
+function towers(solution) {
+  const n = solution.length;
+  return puzzle(`Поставь ${n} башен. Две башни не должны стоять на одной горизонтали, вертикали или диагонали любой длины. Нажми на клетку, чтобы поставить или убрать башню.`,
+    grid(n)+'<div class="small center" id="info"></div>',
+    ['В каждой строке должна быть ровно одна башня. Красным отмечены те, что видят друг друга.',
+     'В первых двух строках попробуй столбцы '+solution.slice(0,2).join(' и ')+'.',
+     'Один вариант по строкам сверху вниз — '+solution.join(', ')+'. Считай столбцы слева с единицы.'],
+    (moves,play)=>{
+      const cells = new Set();
+      for (const k of moves) {
+        if (cells.has(k)) cells.delete(k);
+        else cells.add(k);
+      }
+      function conflict(a,b) {
+        const dx = Math.abs(a%n-b%n), dy = Math.abs(Math.floor(a/n)-Math.floor(b/n));
+        return a!==b && (!dx || !dy || dx===dy);
+      }
+      const bad = [...cells].filter(k=>[...cells].some(j=>conflict(k,j)));
+      $('#board').innerHTML = Array.from({length:n*n},(_,k)=>
+        `<button aria-label="Ряд ${Math.floor(k/n)+1}, столбец ${k%n+1}" class="${bad.includes(k)?'bad':cells.has(k)?'on':''}">${cells.has(k)?'♜':'·'}</button>`).join('');
+      $('#info').textContent = `Башен ${cells.size} из ${n} · мешают друг другу ${bad.length}`;
+      if (cells.size===n && !bad.length) return win('Все башни на своих местах!');
+      $('#board').querySelectorAll('button').forEach((b,k)=>b.onclick=()=>play(k));
+    });
+}
+
+function cakes([start,path]) {
+  return puzzle(`Сложи блины от маленького сверху до большого снизу за ${path.length} ходов или меньше. Нажми на блин — он и все блины над ним перевернутся одной стопкой. Число — размер блина.`,
+    '<div class="stack" id="stack"></div><div class="small center" id="info"></div>',
+    ['Если нажать на третий сверху, первые три поменяют порядок. Удобно сначала отправить самый большой вниз.',
+     'Начни с позиции № '+path[0]+' сверху.',
+     'Считай позиции сверху после каждого хода. Нажимай позиции '+path.join(' → ')+'.'],
+    (moves,play)=>{
+      const a = start.slice();
+      for (const size of moves) a.unshift(...a.splice(0,size).reverse());
+      $('#stack').innerHTML = a.map((v,i)=>`<button style="width:${28+72*v/a.length}%" ${i?'':'disabled'}>${v}</button>`).join('');
+      $('#info').textContent = 'Ходов осталось — '+(path.length-moves.length);
+      if (a.every((v,i)=>v===i+1)) return win('Ни один блин не упал за борт!');
+      if (moves.length===path.length) return say('Ходы кончились. Отмени ход или начни сначала.',false);
+      $('#stack').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>play(i+1));
+    });
+}
+
+function ribbons(order) {
+  const n = order.length/2;
+  const labels = 'АБВГДЕЖЗ'.slice(0,2*n);
+  function flag(seq) {
+    return Array.from({length:n*n},(_,k)=>{
+      const row = labels[Math.floor(k/n)], col = labels[n+k%n];
+      const top = seq.lastIndexOf(row)>seq.lastIndexOf(col)?row:col;
+      return seq.includes(top)?`<span style="background:${palette[labels.indexOf(top)]}">${top}</span>`:'<span>·</span>';
+    }).join('');
+  }
+  return puzzle(`Повтори флаг. Каждая лента закрывает прежние на пересечениях. Ленты ${labels.slice(0,n)} идут по рядам сверху вниз, ${labels.slice(n)} — по столбцам слева направо. Нажми каждую по одному разу, начиная с нижнего слоя.`,
+    `<div class="two center small"><div>Образец${grid(n,'target')}</div><div>Твой флаг${grid(n)}</div></div><div class="palette lock" id="tapes"></div><div id="info" class="center"></div>`,
+    ['Посмотри на целую, ничем не закрытую ленту. Её положили последней. Мысленно убери её и найди следующую целую.',
+     'Сверху вниз первые две — '+order.slice(-2).split('').reverse().join(', ')+'.',
+     'Нажимай снизу вверх — '+order.split('').join(' → ')+'.'],
+    (moves,play)=>{
+      $('#target').innerHTML = flag(order);
+      $('#board').innerHTML = flag(moves);
+      $('#info').textContent = moves.join(' → ');
+      $('#tapes').style.setProperty('--n',n);
+      $('#tapes').innerHTML = [...labels].map((v,i)=>`<button style="background:${palette[i]}" ${moves.includes(v)?'disabled':''}>${v}</button>`).join('');
+      if (moves.length===order.length) {
+        if (flag(moves)===flag(order)) return win('Флаг готов к подъёму!');
+        return say('Сравни пересечения с образцом. Можно отменить несколько ходов.',false);
+      }
+      $('#tapes').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>play(labels[i]));
+    });
+}
+
+function ice([start,path]) {
+  const n = Math.sqrt(start.length);
+  return puzzle(`Начни в левом верхнем углу. Выбери знак под полем. Весь твой лёд сменит знак и присоединит соседей с таким же знаком по сторонам. Захвати всё поле за ${path.length} ходов или меньше.`,
+    grid(n)+'<div class="palette lock" id="colors"></div><div id="info" class="center small"></div>',
+    ['Твои льдинки обведены. По диагонали лёд не соединяется. Ищи путь к большим группам.',
+     'Первые два хода — '+path.slice(0,2).map(i=>symbols[i]).join(' → ')+'.',
+     'С начала уровня — '+path.map(i=>symbols[i]).join(' → ')+'.'],
+    (moves,play)=>{
+      const cells = new Set([0]);
+      for (const color of [start[0],...moves]) {
+        for (const k of cells) {
+          for (const j of [k-1,k+1,k-n,k+n]) {
+            if (start[j]===color && Math.abs(k%n-j%n)+Math.abs(Math.floor(k/n)-Math.floor(j/n))===1) cells.add(j);
+          }
+        }
+      }
+      const current = moves.length?moves[moves.length-1]:start[0];
+      $('#board').innerHTML = start.map((v,k)=>{
+        const owned = cells.has(k), c = owned?current:v;
+        return `<span class="${owned?'island':''}" style="background:${palette[c]}">${symbols[c]}</span>`;
+      }).join('');
+      $('#info').textContent = `Лёд ${cells.size} из ${start.length} · ходов осталось ${path.length-moves.length}`;
+      $('#colors').innerHTML = symbols.map((v,i)=>`<button style="background:${palette[i]}" ${current===i?'disabled':''}>${v}</button>`).join('');
+      if (cells.size===start.length) return win('Лёд раскололся! Фарватер свободен.');
+      if (moves.length===path.length) return say('Попробуй другой путь. Можно отменить ход.',false);
+      $('#colors').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>play(i));
+    });
+}
+
+const VIEWS = {
+
+  intro() {
+    card.innerHTML = `<div class="hero" aria-hidden="true"><span>⛴️</span></div>
+      <span class="time">30 декабря · 45–60 минут</span>
+      <h1>Маяк в ледяной бухте</h1>
+      <p>Болтик впервые увидел снег. Пока он ловил снежинки ртом, из тумана донёсся гудок. К берегу шёл последний в этом году корабль.</p>
+      <p>«Капитан, маяк погас! А на борту кое-что для меня…»</p>
+      <p>Зажги <b>10 огней</b>, чтобы корабль нашёл дорогу. Возьми листок и карандаш для расчётов.</p>
+      <p class="small">Можно решать в любом порядке. Нажми «Пропустить», а потом «Все задания», чтобы вернуться. Этот браузер запомнит твои ходы. Пароль появится, когда зажгутся все огни.</p>
+      <button id="start">На маяк!</button>`;
+    $('#start').onclick = () => { S = {}; keep(); next(); };
+  },
+  buoys() {
+    task('🔔 В тумане слышны колокола. У каждого буя свой ритм.', [
+      ['Два буя только что звякнули вместе. Красный звенит каждые 4 секунды, синий — каждые 6. Через сколько секунд они впервые снова звякнут вместе?',12,
+       'Выпиши секунды, когда звенит каждый буй.', 'Красный звенит на 4-й, 8-й и 12-й секундах. Синий — на 6-й и 12-й.'],
+      ['Три буя звякнули вместе. Они звенят каждые 6, 8 и 10 секунд. Через сколько секунд впервые снова зазвенят все три?',120,
+       'Найди сначала совпадения для 6 и 8. Проверь, какое из них делится на 10.',
+       'Первые два совпадают через 24, 48, 72, 96 и 120 секунд. Только последнее число из этого списка делится на 10.'],
+      ['Сейчас звякнул только красный буй. Он звенит каждые 7 секунд. Синий впервые звякнет через 3 секунды и дальше каждые 5 секунд. Через сколько секунд от этого момента оба звякнут вместе впервые?',28,
+       'Ряд синего начни с 3. Прибавляй по 5.', 'Синий звенит на секундах 3, 8, 13, 18, 23, 28. Из них на 7 делится 28.']
+    ].map(question));
+  },
+  circle() {
+    task('🛟 Пингвины играют в считалку. Последнего Болтик прокатит на спасательном круге.', [[10,3],[12,5]].map(circle));
+  },
+  tracks() {
+    task('🐾 На причале собрались чайки и песцы. У чайки две лапы, у песца четыре.', [
+      ['Болтик насчитал 9 животных и 26 лап. Сколько песцов на причале?',4,
+       'Представь, что все девять — чайки. Сколько лап не хватает?', 'У девяти чаек 18 лап. Каждая замена чайки на песца добавляет 2 лапы. Нужно добавить 8.'],
+      ['На втором причале 17 животных и 50 лап. Сколько здесь чаек?',9,
+       'Если бы все были песцами, лап было бы слишком много.', 'У 17 песцов 68 лап. Чтобы убрать 18 лишних лап, надо заменить девять песцов чайками.'],
+      ['Всего 24 животных. Три чайки стоят на одной лапе, остальные животные — на всех лапах. Снега касаются 65 лап. Сколько песцов?',10,
+       'Попроси трёх чаек опустить вторую лапу. Сколько лап теперь?', 'Всего 68 лап. У 24 чаек их было бы 48. Лишние 20 лап дают 10 песцов.']
+    ].map(question));
+  },
+  towers() {
+    task('🏰 Поставь дозорных так, чтобы свет одной башни не слепил соседей.',
+      [[2,4,1,3],[1,3,5,2,4],[2,4,6,1,3,5]].map(towers));
+  },
+  cakes() {
+    task('🥞 На корабельной кухне качка. У повара одна широкая лопатка, а стопки блинов перепутались.',
+      [[[3,1,5,2,4],[4,2,5,4,2]],[[4,6,2,5,1,3],[2,3,4,2,6,3,2]],[[5,2,7,3,1,6,4],[2,3,7,5,2,4,6,5]]].map(cakes));
+  },
+  pages() {
+    task('📖 Болтик печатает номера страниц. На каждую цифру нужен один штамп. Нумерация начинается с 1.',
+      [['Сколько раз нужно поставить штамп, чтобы пронумеровать страницы с 1 по 25 включительно?',41,
+        'Для номера 10 нужны два штампа — 1 и 0.', 'С 1 по 9 уходит 9 штампов. С 10 по 25 ещё 16 × 2.'],
+       ['Сколько раз понадобится именно цифра 2 для страниц с 1 по 52 включительно?',16,
+        'На странице 22 двойка встречается дважды. Считай десятки и единицы отдельно.',
+        'В конце номера двойка встречается 6 раз. В начале номеров с 20 по 29 — ещё 10 раз.'],
+       ['На все номера подряд ушло ровно 252 штампа. Какой номер у последней страницы?',120,
+        'Посчитай затраты до страницы 99. Все следующие номера занимают по три штампа.',
+        'До 99 ушло 9 + 90 × 2 = 189 штампов. Осталось 63, это ещё 21 страница.']
+      ].map(question));
+  },
+  words() {
+    task('🦜 Попугай боцмана называет две вещи одним словом. Напиши это слово по-русски в единственном числе.', [
+      ['Из одного стреляют стрелами. Другой чистят и плачут.','ЛУК','Второй растёт на грядке.','На кухне его режут кольцами.'],
+      ['Одним отпирают дверь. Другой бьёт из-под земли.','КЛЮЧ','Второй — родник.','Первый подходит к замку.'],
+      ['Одна растёт на виноградной лозе. Другая нужна художнику для красок.','КИСТЬ','Так ещё называют часть руки с пальцами.','У художника она бывает из беличьего волоса.'],
+      ['Одна вшита в куртку. Другая на миг освещает ночное небо.','МОЛНИЯ','У первой есть зубцы и бегунок.','После второй слышен гром.']
+    ].map(question));
+  },
+  ribbons() {
+    task('🎏 Ветер сорвал сигнальные флаги. Болтик нашёл в сундуке цветные ленты с буквами.',
+      ['БВАГ','БДАГВЕ','ВЕАЗБДГЖ'].map(ribbons));
+  },
+  ships() {
+    task('📻 Капитаны обмениваются приветствиями по рации. Один разговор соединяет ровно два корабля.', [
+      ['В бухте 6 кораблей. Каждая пара поговорила ровно один раз. Сколько разговоров состоялось?',15,
+       'Первый поговорил с пятью. У второго осталось четыре новых собеседника.', 'Каждую пару считаем один раз. Получится 5 + 4 + 3 + 2 + 1.'],
+      ['Все корабли поговорили друг с другом по одному разу на каждую пару. Получилось 28 разговоров. Сколько было кораблей?',8,
+       'Начни с двух кораблей и одного разговора. Каждый новый корабль звонит всем предыдущим.', 'Сумма от 1 до 7 равна 28. Последний корабль связался с семью другими. Значит, всего их восемь.'],
+      ['Сначала в бухте было 7 кораблей. Все они уже поговорили между собой. Пришли ещё 3. Сколько новых разговоров нужно, чтобы каждая пара из десяти поговорила ровно один раз?',24,
+       'Новички должны поговорить и со старыми кораблями, и друг с другом.', 'Со старыми кораблями будет 3 × 7 разговоров. У трёх новичков между собой ещё три пары.']
+    ].map(question));
+  },
+  ice() {
+    task('🧊 Болтик нашёл ледокол. Настрой его на знак соседних льдин, чтобы расколоть их вместе.',
+      [['0012102311322230',[1,3,0,2,3]],['0103213201113220302331031',[1,0,3,0,2,3,1]],['031203130122230310013231321003102312',[3,0,1,3,2,0,1,3,2]]]
+      .map(([s,path])=>ice([[...s].map(Number),path])));
+  },
+
+  done() {
+    card.className = "card final";
+    card.innerHTML = `
+      <div class="big-emoji">🌟⛴️🤖</div>
+      <h1>Корабль в гавани!</h1>
+      <p>Десять огней прорезали туман. С палубы крикнули: «Болтик, лови!» На причал упала маленькая коробка. Внутри — красный вязаный шарф с двумя дырочками для антенн. Болтик сразу его надел. «Вот теперь я знаю, зачем людям нужны бабушки!»</p>
+      <div class="password">${PASSWORD}</div>
+      <p><b>Скажи пароль маме или папе!</b></p>
+      <button class="ghost" id="again">Пройти заново</button>`;
+    $("#again").onclick = () => go(0);
+    confetti();
+  }
+};
+
+function render() {
+  if (cleanup) { cleanup(); cleanup = null; }
+  progress();
+  if (STEPS[step] !== "done") card.className = "card";
+  document.onkeydown = null;
+  VIEWS[STEPS[step]]();
+}
+function confetti() {
+  const box = document.getElementById("confetti"), colors = ["#096766", "#f4b740", "#e8455a", "#2fbf71", "#ffffff"];
+  box.innerHTML = Array.from({ length: 80 }, () => {
+    const l = Math.random() * 100, d = 2.5 + Math.random() * 2.5, del = Math.random() * 1.5, c = colors[Math.floor(Math.random() * colors.length)];
+    return `<i style="left:${l}%;background:${c};animation-duration:${d}s;animation-delay:${del}s"></i>`;
+  }).join("");
+}
+(function snow() {
+  document.getElementById("snow").innerHTML = Array.from({ length: 20 }, () => {
+    const l = Math.random() * 100, d = 8 + Math.random() * 10, del = -Math.random() * 18, s = 10 + Math.random() * 12;
+    return `<i style="left:${l}%;font-size:${s}px;animation-duration:${d}s;animation-delay:${del}s">❄</i>`;
+  }).join("");
+})();
+render();
+</script>
+</body>
+</html>
