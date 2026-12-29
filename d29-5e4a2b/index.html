@@ -48,6 +48,12 @@
   input[type=text] { font: inherit; width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); font-size: 22px; text-align: center; margin: 4px 0 10px; }
   input[type=text]:focus { outline: none; border-color: var(--gold); }
 
+#route { margin: 0 0 12px; }
+#route summary { color: var(--accent); font-weight: 700; cursor: pointer; padding: 10px 0; }
+#route button { display:flex; align-items:center; justify-content:space-between; gap:5px; text-align:left; background:white; color:var(--ink); padding:10px 6px; min-height:44px; font-size:15px; }
+#route button[aria-current] { background:#fff0bf; }
+#route small { color:var(--accent); }
+#skip { margin-top:12px; font-size:16px; }
   #forward { margin-top:12px; } #forward, #m { scroll-margin-bottom:16px; }
   .lead { color:var(--muted); font-size:16px; }
   .lvl { text-align:center; font-weight:700; font-size:15px; color:var(--muted); margin:0 0 4px; }
@@ -150,11 +156,55 @@ setTimeout(() => document.querySelectorAll('.snow i').forEach(i => { i.textConte
 // Сигнал: слова фразы и какое слово открывает каждое испытание.
 const SIGNAL = ['Я', 'МАЛЕНЬКИЙ', 'РОБОТ.', 'ПОТЕРЯЛСЯ', 'В КОСМОСЕ.', 'ЗАБЕРИТЕ', 'МЕНЯ', 'ДОМОЙ', 'НА', 'НОВЫЙ ГОД!'];
 const OPENS = [8, 0, 4, 6, 3, 9, 1, 5, 7, 2];
-const signal = n => `<div class="sig"><b>📡 Кусочек сигнала пойман! ${n} из ${SIGNAL.length}</b>${SIGNAL.map((w, i) => { const k = OPENS.indexOf(i); return `<span class="${k < n ? 'on' : ''} ${k === n - 1 ? 'new' : ''}">${k < n ? w : '• • •'}</span>`; }).join(' ')}</div>`;
+const tasks = STEPS.slice(1, -1);
+const titles = ['Разгон', 'Близнецы', 'Дверь с узорами', 'Тёмный отсек', 'Метеорный дождь',
+  'Большая семья', 'Радиовышка', 'Чужой язык', 'Карта поиска', 'Не дай улететь!'];
+const solved = id => !!S[id]?.ok;
+const count = () => tasks.filter(solved).length;
+const complete = () => tasks.every(solved);
 
-// Полоска сверху: по отрезку на испытание, жёлтые — уже пройденные.
+function signal(n) {
+  const words = SIGNAL.map((word, i) => {
+    const k = OPENS.indexOf(i);
+    if (!solved(tasks[k])) return '<span>• • •</span>';
+    return `<span class="on ${k === n - 1 ? 'new' : ''}">${word}</span>`;
+  });
+  return `<div class="sig"><b>📡 Собрано частей сигнала — ${count()} из ${tasks.length}</b>${words.join(' ')}</div>`;
+}
+
+function advance() {
+  for (let offset = 0; offset < tasks.length; offset++) {
+    const k = (step + offset) % tasks.length;
+    if (!solved(tasks[k])) return go(k + 1);
+  }
+  go(STEPS.length - 1);
+}
+
+function route() {
+  const rows = tasks.map((id, k) => {
+    const here = step === k + 1;
+    const status = solved(id) ? '✓ Готово' : here ? 'Ты здесь' : S[id] ? 'Продолжить' : 'Начать';
+    return `<button data-step="${k + 1}" ${here ? 'aria-current="step"' : ''}>
+      <span>${k + 1}. ${titles[k]}</span><small>${status}</small></button>`;
+  });
+  $('#route').innerHTML = `<summary>Все задания · решено ${count()} из ${tasks.length}</summary>${rows.join('')}`;
+  $('#route').querySelectorAll('button').forEach(button => {
+    button.onclick = () => {
+      const target = Number(button.dataset.step);
+      if (target === step) $('#route').open = false;
+      else go(target);
+    };
+  });
+}
+
+// Проверяем и сохранённый переход на финальный экран.
 progress = () => {
-  document.getElementById("progress").innerHTML = STEPS.slice(1, -1).map((s, k) => `<span class="${step > k + 1 || (step === k + 1 && (S[s] || {}).ok) ? 'done' : ''}"></span>`).join("");
+  if (STEPS[step] === 'done' && !complete()) {
+    step = tasks.findIndex(id => !solved(id)) + 1;
+    save();
+  }
+  document.getElementById('progress').innerHTML = tasks.map(id =>
+    `<span class="${solved(id) ? 'done' : ''}"></span>`).join('');
 };
 const clearMsg = () => { const m = $("#m"); if (m) m.textContent = ''; };
 const see = el => el && el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -163,35 +213,63 @@ const tell = (text, good = false) => { say(text, good); see($("#m")); };
 // Испытание из одного или нескольких уровней: { body, tips, run(M) }.
 function task(title, lead, levels) {
   const M = mem(), total = STEPS.length - 2;
-  const head = `<span class="tag">Испытание ${step} из ${total}</span><h2>${title}</h2>`;
+  const head = `<details id="route"></details><span class="tag">Испытание ${step} из ${total}</span><h2>${title}</h2>`;
   if (M.ok) {
     card.innerHTML = head + `<p><b>Это испытание уже пройдено.</b></p>${signal(step)}<button id="forward">Дальше</button>`;
-    $("#forward").onclick = next; return;
+    route();
+    $("#forward").textContent = complete() ? 'Узнать пароль' : 'К нерешённому заданию';
+    $("#forward").onclick = advance; return;
   }
   const L = levels[M.lv];
   M.h = M.h || { n: 0 };
   card.innerHTML = head + `<p class="lead">${lead}</p>${levels.length > 1 ? `<p class="lvl">Уровень ${M.lv + 1} из ${levels.length}</p>` : ''}${L.body}
     <p class="msg" id="m" role="status"></p><div id="after"></div><button id="forward" hidden>Дальше</button>
-    <button class="ghost" id="hint">Подсказка</button><div id="hints"></div>`;
+    <button class="ghost" id="hint">Подсказка</button><div id="hints"></div>
+    <button class="light" id="skip">Пропустить →</button>`;
+  route();
+  const skip = $('#skip');
+  if (count() === tasks.length - 1) {
+    skip.textContent = 'Осталось одно задание · весь список';
+    skip.onclick = () => { $('#route').open = true; see($('#route')); };
+  } else {
+    skip.onclick = advance;
+  }
   hints(L.tips, M.h);
   const label = () => { $("#hint").textContent = `Подсказка (${M.h.n} из ${L.tips.length})`; };
   $("#hint").addEventListener('click', () => { label(); keep(); see($("#hints").lastElementChild); });
   label();
   M.last = M.lv === levels.length - 1;
   L.run(M);
+  const choices = card.querySelectorAll('.mo button, .opts button');
+  choices.forEach((button, i) => {
+    button.disabled = !!M.rejected?.[i];
+    button.addEventListener('click', () => {
+      if (!button.disabled) return;
+      M.rejected = M.rejected || [];
+      M.rejected[i] = true;
+      keep();
+    });
+  });
+  keep();
 }
 // Уровень пройден: запоминаем сразу, чтобы закрытая страница ничего не потеряла.
 function win(message, note = '') {
   const M = mem(), last = M.last;
+  delete M.selected;
+  delete M.rejected;
+  delete M.highlight;
+  delete M.bag;
+  delete M.flight;
   M.lv++; M.b = null; M.h = null; if (last) M.ok = 1;
-  keep(); progress();
+  keep(); progress(); route();
+  $('#skip').hidden = last;
   say(message, true);
   card.querySelectorAll('.lock').forEach(el => { el.hidden = true; });
   $("#hint").hidden = $("#hints").hidden = true;
   $("#after").innerHTML = (note ? `<div class="hintbox">${note}</div>` : '') + (last ? signal(step) : '');
   const f = $("#forward");
-  f.hidden = false; f.textContent = last ? 'Летим дальше' : 'Следующий уровень';
-  f.onclick = last ? next : () => { render(); window.scrollTo(0, 0); };
+  f.hidden = false; f.textContent = last ? (complete() ? 'Узнать пароль' : 'К нерешённому заданию') : 'Следующий уровень';
+  f.onclick = last ? advance : () => { render(); window.scrollTo(0, 0); };
   setTimeout(() => see(f), 60);
 }
 const plural = (n, one, few, many) => { const a = n % 100, b = n % 10; return a > 10 && a < 20 ? many : b === 1 ? one : b > 1 && b < 5 ? few : many; };
@@ -239,7 +317,7 @@ const VIEWS = {
       <p>Ночью антенна поймала странный сигнал. Он пришёл с далёкой планеты, но по дороге рассыпался на <b>10 кусочков</b>.</p>
       <p>Ты — капитан звездолёта «Искра». Пройди 10 испытаний, собери сигнал и узнай, <b>кто его послал</b>.</p>
       <p>✏️ Возьми листок и карандаш: пригодятся для расчётов.</p>
-      <p class="small">Время не ограничено, ошибаться можно. Страницу можно закрыть и вернуться: она запомнит, где ты остановился. В каждом испытании есть подсказки.</p>
+      <p class="small">Застрял? Бери подсказку или нажми «Пропустить». Вернуться можно через «Все задания». Телефон запомнит твои ходы. Пароль откроется, когда решишь все 10 заданий.</p>
       <button id="start">Полетели!</button>`;
     $("#start").onclick = () => { S = {}; keep(); next(); };
   },
@@ -289,13 +367,15 @@ const VIEWS = {
       tips: tips[i],
       body: `<p>Найди <b>двух совершенно одинаковых</b> зумзиков. Нажми на одного, потом на другого.</p>
         <div class="crowd" id="crowd">${A.map((a, k) => `<button data-k="${k}" aria-label="зумзик ${k + 1}">${alien(a)}</button>`).join('')}</div>`,
-      run() {
+      run(M) {
         const NAMES = ['цвет', 'усики', 'глаза', 'рот', 'живот', 'ноги'], bs = [...card.querySelectorAll('.crowd button')];
-        let sel = null, done = false;
+        let sel = M.selected ?? null, done = false;
+        if (sel !== null) bs[sel].classList.add('sel');
         bs.forEach((b, k) => b.onclick = () => {
           if (done) return;
           clearMsg();
-          if (sel === null) { bs.forEach(x => x.classList.remove('sel')); sel = k; b.classList.add('sel'); return; }
+          if (sel === null) { bs.forEach(x => x.classList.remove('sel')); sel = M.selected = k; keep(); b.classList.add('sel'); return; }
+          M.selected = null; keep();
           if (sel === k) { sel = null; b.classList.remove('sel'); return; }
           b.classList.add('sel');
           const diff = NAMES.filter((_, j) => A[sel][j] !== A[k][j]);
@@ -353,7 +433,8 @@ const VIEWS = {
         const show = () => { $("#n").textContent = n; M.b = n; keep(); };
         $("#minus").onclick = () => { n = Math.max(1, n - 1); clearMsg(); show(); };
         $("#plus").onclick = () => { n = Math.min(16, n + 1); clearMsg(); show(); };
-        const bag = a => { $("#bag").hidden = false; $("#bag").innerHTML = a.map(sock).join(''); };
+        const bag = a => { M.bag = a; keep(); $("#bag").hidden = false; $("#bag").innerHTML = a.map(sock).join(''); };
+        if (M.bag) bag(M.bag);
         $("#try").onclick = () => { bag(shuffle(H.flatMap((k, c) => Array(k).fill(c))).slice(0, n)); tell('Сейчас попались такие. А в другой раз может повезти меньше!', true); };
         $("#check").onclick = () => {
           const a = D.socks.ans[i];
@@ -378,6 +459,15 @@ const VIEWS = {
         g.scale(2, 2);
         const stars = Array.from({ length: 40 }, () => [Math.random() * W, Math.random() * H, .5 + Math.random() * 1.5]);
         let x = W / 2, tx = x, got = M.b || 0, things = [], hurt = 0, wait = 0, run = false, raf = 0, prev = 0, time = 0, slow = !!M.slow;
+        if (M.flight) {
+          ({ x, tx, things, hurt, wait, time } = M.flight);
+          $('#fly').textContent = 'Продолжить полёт';
+        }
+        const snapshot = () => {
+          if (!run || M.ok) return;
+          M.flight = { x, tx, things, hurt, wait, time };
+          keep();
+        };
         const put = (e, px, py, size, rot = 0) => { g.save(); g.translate(px, py); g.rotate(rot); g.font = size + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(e, 0, 0); g.restore(); };
         const rock = t => { g.save(); g.translate(t.x, t.y); g.rotate(t.a); g.fillStyle = '#9a8f86'; g.strokeStyle = '#5f554d'; g.lineWidth = 2; g.beginPath(); for (let k = 0; k < 9; k++) { const r = t.r * [1, .88, 1.06, .95, 1.08, .9, 1, .86, 1.04][k], a = k * Math.PI / 4.5; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#7b7068'; g.beginPath(); g.arc(-t.r * .25, -t.r * .2, t.r * .22, 0, 7); g.arc(t.r * .3, t.r * .25, t.r * .16, 0, 7); g.fill(); g.restore(); };
         const draw = () => {
@@ -406,10 +496,15 @@ const VIEWS = {
           if (got >= NEED) { stop(); win('Есть 15 кристаллов! Прорвались.'); }
         };
         const stop = () => { cancelAnimationFrame(raf); run = false; document.onkeydown = null; };
-        cleanup = stop;
+        window.addEventListener('pagehide', snapshot);
+        cleanup = () => {
+          snapshot();
+          window.removeEventListener('pagehide', snapshot);
+          stop();
+        };
         const aim = e => { const b = cv.getBoundingClientRect(); tx = Math.max(18, Math.min(W - 18, (e.clientX - b.left) / b.width * W)); };
         cv.onpointerdown = e => { try { cv.setPointerCapture(e.pointerId); } catch (err) {} aim(e); };
-        cv.onpointermove = aim;
+        cv.onpointermove = e => { if (run) aim(e); };
         $("#fly").onclick = () => {
           if (run) return;
           run = true; prev = performance.now(); $("#fly").hidden = true; see(cv);
@@ -446,10 +541,11 @@ const VIEWS = {
         <p class="small">Нажми на строчку, если она уже не нужна: она станет бледной.</p>
         <button id="check" class="lock">Проверить</button>`,
       run(M) {
-        const b = M.b || (M.b = {}); let sel = null, done = false;
+        const b = M.b || (M.b = {}); let sel = M.selected ?? null, done = false;
         const draw = () => {
           const line = '<g stroke="#8a94b8" stroke-width="2.500" fill="none"><path d="M130 32H210M170 32V78M124 78H216M124 78V122M216 78V122M44 122H124M216 122H296M84 122V168M48 168H120M48 168V212M120 168V212M256 122V212"/></g>';
           const hearts = [[170, 32], [84, 122], [256, 122]].map(([x, y]) => `<text x="${x}" y="${y + 6}" text-anchor="middle" font-size="17" fill="#d9475a">❤</text>`).join('');
+          M.selected = sel;
           $("#tree").innerHTML = line + hearts + Object.entries(P).map(([s, [x, y, m]]) => {
             const f = sel === s ? '#ffd877' : b[s] ? '#fff' : '#e3e7f7', st = `fill="${f}" stroke="${m ? '#4a5fcf' : '#d1608c'}" stroke-width="3"`;
             return `<g data-s="${s}">${m ? `<rect x="${x - 27}" y="${y - 25}" width="54" height="50" rx="7" ${st}/>` : `<circle cx="${x}" cy="${y}" r="28" ${st}/>`}<text x="${x}" y="${y + 6}" text-anchor="middle" font-size="${b[s] ? 17 : 20}" font-weight="700" fill="${b[s] ? '#1f2a37' : '#8a94b8'}">${b[s] || '?'}</text></g>`;
@@ -473,7 +569,11 @@ const VIEWS = {
           b[sel] = n; sel = null; draw();
         });
         const lis = [...card.querySelectorAll('.clues li')];
-        lis.forEach(l => l.onclick = () => l.classList.toggle('off'));
+        M.off = M.off || [];
+        lis.forEach((l, i) => {
+          l.classList.toggle('off', !!M.off[i]);
+          l.onclick = () => { M.off[i] = l.classList.toggle('off'); keep(); };
+        });
         $("#check").onclick = () => {
           clean();
           if (Object.keys(b).length < 9) { tell('Ещё не все имена на дереве.'); return; }
@@ -544,9 +644,15 @@ const VIEWS = {
     const W = D.words;
     const book = `<div class="book">${W.ex.map(([g, t]) => `<div class="ph">${g.map(x => gbtn(x)).join('')}</div><div class="ru">${t}</div>`).join('')}</div>
       <p class="small">Нажми на знак — и он подсветится во всех фразах.</p>`;
-    const lights = () => card.querySelectorAll('.ph .gl').forEach(b => b.onclick = () => {
-      const on = b.classList.contains('hi');
-      card.querySelectorAll('.ph .gl').forEach(x => x.classList.toggle('hi', !on && x.dataset.g === b.dataset.g));
+    const lights = () => card.querySelectorAll('.ph .gl').forEach(b => {
+      const M = mem();
+      b.classList.toggle('hi', M.highlight === b.dataset.g);
+      b.onclick = () => {
+        const on = b.classList.contains('hi');
+        M.highlight = on ? null : b.dataset.g;
+        keep();
+        card.querySelectorAll('.ph .gl').forEach(x => x.classList.toggle('hi', !on && x.dataset.g === b.dataset.g));
+      };
     });
     const write = (q, tips, msg) => ({
       tips, body: `${book}<p>Напиши на их языке: <b>«${q[0]}»</b></p><div class="line" id="line"></div>
@@ -601,7 +707,7 @@ const VIEWS = {
         <svg class="land" id="land" viewBox="0 0 ${L.n * 44 + 4} ${L.n * 44 + 4}" style="max-width:${L.n * 58}px"></svg>
         <div class="lock"><button class="light" id="reset">Стереть всё</button></div>`,
       run(M) {
-        const n = L.n, z = 44, R = M.b || (M.b = []); let sel = null, done = false;
+        const n = L.n, z = 44, R = M.b || (M.b = []); let sel = M.selected ?? null, done = false;
         const inside = (q, r, c) => r >= q[0] && r <= q[2] && c >= q[1] && c <= q[3];
         const area = q => (q[2] - q[0] + 1) * (q[3] - q[1] + 1), nums = q => L.nums.filter(x => inside(q, x[0], x[1]));
         const good = q => { const k = nums(q); return k.length === 1 && k[0][2] === area(q); };
@@ -611,6 +717,7 @@ const VIEWS = {
           R.forEach(q => { const ok = good(q); s += `<rect x="${q[1] * z + 5}" y="${q[0] * z + 5}" width="${(q[3] - q[1] + 1) * z - 6}" height="${(q[2] - q[0] + 1) * z - 6}" rx="9" fill="${ok ? COL[(q[0] * 3 + q[1]) % COL.length] : '#f1f1f1'}" stroke="${ok ? '#2f9e6b' : '#d9475a'}" stroke-width="3" ${ok ? '' : 'stroke-dasharray="6 4"'}/>`; });
           L.nums.forEach(([r, c, v]) => { s += `<text x="${c * z + 24}" y="${r * z + 32}" text-anchor="middle" font-size="22" font-weight="800" fill="#1f2a37">${v}</text>`; });
           for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) s += `<rect data-r="${r}" data-c="${c}" x="${c * z + 2}" y="${r * z + 2}" width="${z}" height="${z}" fill="transparent"/>`;
+          M.selected = sel;
           $("#land").innerHTML = s;
           $("#land").querySelectorAll('rect[data-r]').forEach(e => e.onclick = () => tap(+e.dataset.r, +e.dataset.c));
           keep();
@@ -696,12 +803,19 @@ const VIEWS = {
           if (nx === null) { over = true; draw('🤖'); win('Окружён! Беглец остановился… и помахал рукой?!'); return; }
           if (b.t > st()[1]) b.pos = nx;
           draw();
-          if (edge(b.pos)) { over = true; $("#ctl").hidden = true; $("#again2").hidden = false; M.loss++; M.b = null; keep(); say('Ускользнул! Но ты молодец: теперь щитов будет больше.', false); see($("#again2")); }
+          if (edge(b.pos)) { escaped(); see($("#again2")); }
         };
         $("#undo").onclick = () => { const h = b.hist.pop(); if (!h) return; b.bl.pop(); b.pos = h[1]; b.t--; clearMsg(); draw(); };
-        const restart = () => { b = M.b = fresh(); over = false; $("#ctl").hidden = false; $("#again2").hidden = true; clearMsg(); draw(); see($("#hex")); };
+        const escaped = () => {
+          over = true;
+          $("#ctl").hidden = true;
+          $("#again2").hidden = false;
+          say('Ускользнул! Но ты молодец: теперь щитов будет больше.', false);
+        };
+        const restart = () => { if (over) M.loss++; b = M.b = fresh(); over = false; $("#ctl").hidden = false; $("#again2").hidden = true; clearMsg(); draw(); see($("#hex")); };
         $("#zero").onclick = restart; $("#again2").onclick = restart;
         draw();
+        if (edge(b.pos)) escaped();
       }
     }]);
   },
